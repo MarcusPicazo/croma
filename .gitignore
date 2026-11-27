@@ -1,0 +1,23 @@
+# build output
+dist/
+.astro/
+.netlify/
+
+# generated in build (scripts/generate-icons.mjs)
+public/icons/
+dev-dist/
+
+# dependencies
+node_modules/
+
+# logs & env
+npm-debug.log*
+.env
+.env.*
+!.env.example
+
+# OS / editors
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/

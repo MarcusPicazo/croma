@@ -1,0 +1,86 @@
+---
+import { BRAND } from '../config/brand';
+import { localePath, t, type Locale } from '../i18n';
+import SoundToggle from './SoundToggle.tsx';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const dict = t(locale);
+const langs = [
+  { code: 'en', short: dict.lang_switch.en, label: dict.lang_switch.enLabel },
+  { code: 'es', short: dict.lang_switch.es, label: dict.lang_switch.esLabel },
+] as const;
+---
+
+<header class="site-header">
+  <a class="logo" href={localePath(locale)} aria-label={dict.a11y.home}>{BRAND.name}</a>
+  <div class="actions">
+    <nav class="lang" aria-label={dict.a11y.languageNav}>
+      {
+        langs.map((l) => (
+          <a
+            href={localePath(l.code)}
+            hreflang={l.code}
+            lang={l.code}
+            aria-current={l.code === locale ? 'page' : undefined}
+            aria-label={l.label}
+          >
+            {l.short}
+          </a>
+        ))
+      }
+    </nav>
+    <SoundToggle client:idle label={dict.sound.label} onText={dict.sound.on} offText={dict.sound.off} />
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: absolute;
+    inset: 0 0 auto 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: calc(env(safe-area-inset-top) + clamp(14px, 2.4vw, 28px)) var(--gutter) 0;
+    pointer-events: none;
+  }
+  .site-header > * {
+    pointer-events: auto;
+  }
+  .logo {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    text-decoration: none;
+    color: var(--fg);
+    padding: 6px 2px;
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: clamp(10px, 2vw, 20px);
+  }
+  .lang {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .lang a {
+    padding: 8px 7px;
+    color: var(--subtle);
+    text-decoration: none;
+    transition: color 0.25s var(--ease-out);
+  }
+  .lang a:hover {
+    color: var(--fg);
+  }
+  .lang a[aria-current='page'] {
+    color: var(--fg);
+  }
+</style>

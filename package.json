@@ -1,0 +1,35 @@
+{
+  "name": "croma",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Hear in color — a synesthesia experience by Marcus Escalona.",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "predev": "npm run icons",
+    "dev": "astro dev",
+    "icons": "node scripts/generate-icons.mjs",
+    "check": "astro check",
+    "build": "npm run icons && astro check && astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/react": "^4.4.2",
+    "astro": "^5.18.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vite-pwa/astro": "^1.2.0",
+    "sharp": "^0.35.5",
+    "typescript": "^5.9.3",
+    "vite-plugin-pwa": "^1.2.0",
+    "workbox-window": "^7.4.1"
+  }
+}

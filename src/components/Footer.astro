@@ -1,0 +1,72 @@
+---
+import { BRAND } from '../config/brand';
+import { t, type Locale } from '../i18n';
+import InstallButton from './InstallButton.tsx';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const dict = t(locale);
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <p class="credits">
+    {dict.footer.createdBy}
+    <span class="author">{BRAND.author.name}</span>
+    <span class="sep" aria-hidden="true">·</span>
+    <a href={BRAND.links.linkedin} rel="me noopener" target="_blank">{dict.footer.linkedin}</a>
+    <span class="sep" aria-hidden="true">·</span>
+    <a href={BRAND.links.portfolio} rel="me noopener" target="_blank">{dict.footer.portfolio}</a>
+  </p>
+  <div class="end">
+    <InstallButton client:idle label={dict.footer.install} iosInstructions={dict.footer.iosInstall} />
+    <p class="copy">© {year} {BRAND.author.name}. {dict.footer.rights}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 32px;
+    padding: 28px var(--gutter) calc(28px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--hairline);
+    color: var(--muted);
+    font-size: 13px;
+  }
+  p {
+    margin: 0;
+  }
+  .author {
+    color: var(--fg);
+    font-weight: 500;
+  }
+  .sep {
+    margin: 0 6px;
+    color: var(--subtle);
+  }
+  a {
+    color: var(--muted);
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 3px;
+    transition: color 0.25s var(--ease-out), text-decoration-color 0.25s var(--ease-out);
+  }
+  a:hover {
+    color: var(--fg);
+    text-decoration-color: currentColor;
+  }
+  .end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+  }
+  .copy {
+    color: var(--subtle);
+  }
+</style>
