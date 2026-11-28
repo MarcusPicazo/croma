@@ -1,6 +1,6 @@
 import { HERO_TUNING, type HeroTuning } from '../config/hero-tuning';
 import type { NoteName, Timbre } from '../config/synesthesia-map';
-import { writeNoteColor } from './color';
+import { buildPalette, writeNoteColor } from './color';
 import { GLCore, acquireSharedCore, releaseSharedCore } from './gl-core';
 import { MAX_DROPS } from './shaders';
 
@@ -45,6 +45,11 @@ export interface ChromaEngineOptions {
    * full-screen hero dedicated. Default false.
    */
   sharedContext?: boolean;
+  /**
+   * Called once if sustained frame rate drops below 45 fps: the engine then
+   * enters low-power mode (lower resolution, one ring fewer).
+   */
+  onLowPower?: () => void;
 }
 
 const NEVER = -1e9;
@@ -75,7 +80,7 @@ export class ChromaEngine {
 
   private tuning: HeroTuning;
   private readonly opts: Required<Pick<ChromaEngineOptions, 'autoResize' | 'autoPause' | 'adaptiveQuality'>> &
-    Pick<ChromaEngineOptions, 'onFrame' | 'onReady' | 'onError'>;
+    Pick<ChromaEngineOptions, 'onFrame' | 'onReady' | 'onError' | 'onLowPower'>;
 
   // Ring buffer (normalized positions) and per-frame upload buffers (CSS px).
   private readonly ringPos = new Float32Array(MAX_DROPS * 4); // x, y, t0, scale
@@ -84,6 +89,9 @@ export class ChromaEngine {
   private readonly upCol = new Float32Array(MAX_DROPS * 4);
   private head = 0;
   private live = 0;
+  /** Custom palette (null ⇒ Marcus's map). */
+  private palette: Float32Array | undefined;
+  private lowPower = false;
 
   // Clock & loop state.
   private epoch = performance.now();
@@ -120,6 +128,7 @@ export class ChromaEngine {
       onFrame: options.onFrame,
       onReady: options.onReady,
       onError: options.onError,
+      onLowPower: options.onLowPower,
     };
 
     this.shared = options.sharedContext ?? false;
@@ -155,7 +164,15 @@ export class ChromaEngine {
     const i = this.head;
     this.head = (this.head + 1) % MAX_DROPS;
     const o = i * 4;
-    const scale = writeNoteColor(this.ringCol, o, drop.note, drop.octave, drop.timbre, drop.brightness ?? 1);
+    const scale = writeNoteColor(
+      this.ringCol,
+      o,
+      drop.note,
+      drop.octave,
+      drop.timbre,
+      drop.brightness ?? 1,
+      this.palette,
+    );
     const v = drop.velocity < 0 ? 0 : drop.velocity > 1 ? 1 : drop.velocity;
     this.ringCol[o + 3] = 0.3 + 0.7 * v;
     this.ringPos[o] = drop.x;
@@ -195,6 +212,41 @@ export class ChromaEngine {
     this.tuning = { ...this.tuning, ...partial }; // new identity ⇒ GLCore re-uploads uniforms
     this.blankPresented = false;
     if (dprChanged) this.resize();
+  }
+
+  /** Use a custom 12-color map (C → B, hex) for new drops; `null` restores Marcus's map. */
+  setPalette(hexes: readonly string[] | null): void {
+    this.palette = hexes ? buildPalette(hexes) : undefined;
+  }
+
+  /** True once the engine has switched to low-power mode. */
+  get isLowPower(): boolean {
+    return this.lowPower;
+  }
+
+  /**
+   * Renders the current state now and returns an independent 2D canvas copy
+   * (for "Capture"). Pixels are read back explicitly with readPixels: the
+   * WebGL buffer is neither preserved nor reliably readable later (low-latency
+   * canvases), so drawImage on the live canvas is not dependable.
+   */
+  snapshot(): HTMLCanvasElement | null {
+    if (!this.core.poll()) return null;
+    const t = this.now();
+    this.draw(t, this.compact(t));
+    this.blankPresented = false;
+    const w = this.canvas.width;
+    const h = this.canvas.height;
+    const px = this.core.readPixels(w, h);
+    // GL rows are bottom-up; flip into a top-down ImageData.
+    const img = new ImageData(w, h);
+    const row = w * 4;
+    for (let y = 0; y < h; y++) img.data.set(px.subarray((h - 1 - y) * row, (h - y) * row), y * row);
+    const out = document.createElement('canvas');
+    out.width = w;
+    out.height = h;
+    out.getContext('2d')?.putImageData(img, 0, 0);
+    return out;
   }
 
   getTuning(): Readonly<HeroTuning> {
@@ -262,7 +314,26 @@ export class ChromaEngine {
       return;
     }
 
-    // Compact live drops into the upload buffers (CSS px, y-up).
+    const n = this.compact(t);
+
+    if (n === 0) {
+      if (t > REBASE_AFTER) this.rebaseClock();
+      // Nothing alive: present one black frame, then idle the GPU.
+      if (this.blankPresented) return;
+    }
+
+    this.draw(t, n);
+    this.blankPresented = n === 0;
+
+    if (!this.readyFired) {
+      this.readyFired = true;
+      this.opts.onReady?.();
+    }
+    if (n > 0 && this.opts.adaptiveQuality) this.trackPerformance(dt);
+  };
+
+  /** Compacts live drops into the upload buffers (CSS px, y-up). Returns the count. */
+  private compact(t: number): number {
     const life = this.tuning.dropLife;
     const W = this.cssW;
     const H = this.cssH;
@@ -283,22 +354,8 @@ export class ChromaEngine {
       n++;
     }
     this.live = n;
-
-    if (n === 0) {
-      if (t > REBASE_AFTER) this.rebaseClock();
-      // Nothing alive: present one black frame, then idle the GPU.
-      if (this.blankPresented) return;
-    }
-
-    this.draw(t, n);
-    this.blankPresented = n === 0;
-
-    if (!this.readyFired) {
-      this.readyFired = true;
-      this.opts.onReady?.();
-    }
-    if (n > 0 && this.opts.adaptiveQuality) this.trackPerformance(dt);
-  };
+    return n;
+  }
 
   private draw(t: number, n: number): void {
     const w = this.canvas.width;
@@ -311,17 +368,23 @@ export class ChromaEngine {
     if (this.ctx2d) this.ctx2d.drawImage(core.canvas, 0, core.canvas.height - h, w, h, 0, 0, w, h);
   }
 
-  /** Drops resolution (never below 50%) if frames stay slow; never oscillates back up. */
+  /** Low-power mode if frames stay under 45 fps: resolution steps down (never below 50%). */
   private trackPerformance(dt: number): void {
     this.drawnFrames++;
     if (this.drawnFrames < 30 || dt <= 0) return;
     this.frameEma += (dt - this.frameEma) * 0.1;
-    if (this.frameEma > 1 / 48) this.slowFrames++;
+    if (this.frameEma > 1 / 45) this.slowFrames++;
     else this.slowFrames = Math.max(0, this.slowFrames - 1);
     if (this.slowFrames > 45 && this.quality > 0.5) {
-      this.quality = Math.max(0.5, this.quality * 0.85);
+      // Below 45 fps for ~0.75 s: low-power mode (lower DPR, one ring fewer).
+      this.quality = Math.max(0.5, this.quality * 0.8);
       this.slowFrames = 0;
       this.frameEma = 1 / 60;
+      if (!this.lowPower) {
+        this.lowPower = true;
+        this.tuning = { ...this.tuning, ringCount: Math.max(1, this.tuning.ringCount - 1) };
+        this.opts.onLowPower?.();
+      }
       this.resize();
     }
   }

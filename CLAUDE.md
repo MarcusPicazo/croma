@@ -21,7 +21,7 @@ Aesthetic: pure black (`#000`), Apple-like minimalism, light as the only ornamen
 | --- | --- |
 | Framework | **Astro 5** + **TypeScript strict**. React islands **only** where there is interaction. |
 | Graphics | **WebGL2, no libraries** for the hero and the color engine. three.js is allowed **only** in `/spaces` (phase 5). |
-| Audio | **Web Audio API**, native. |
+| Audio | **Web Audio API**, native; one shared `AudioContext` (`engine/audio/context.ts`). Pitch detection: **pitchy** (McLeod). |
 | PWA | `@vite-pwa/astro` (Workbox `generateSW`). |
 | Hosting | **Netlify** (`netlify.toml`). |
 | Package manager | **npm**. Node ≥ 22.18 (native TS type stripping is used by `scripts/generate-icons.mjs`). |
@@ -45,9 +45,24 @@ src/
     ChromaEngine.ts     ← WebGL2 renderer. API: new ChromaEngine(canvas, opts), emit(), start(),
                           stop(), resize(), destroy(), setTuning(partial), now(), liveDrops.
                           Option `sharedContext` renders via the shared offscreen core.
-    gl-core.ts          ← GLCore (context + program + draw). Dedicated (hero, 404) or the
-                          single shared offscreen core (acquireSharedCore/releaseSharedCore).
-    shaders.ts · color.ts · music.ts · audio/Voice.ts · index.ts
+                          setPalette(hexes|null) (user maps), snapshot() (capture via readPixels),
+                          low-power mode < 45 fps (onLowPower: lower DPR, one ring fewer).
+    gl-core.ts          ← GLCore (context + program + draw). Dedicated (hero, 404, /experience)
+                          or the single shared offscreen core (acquireSharedCore/releaseSharedCore).
+    audio/context.ts    ← shared AudioContext + unlockAudioOnGesture() (iOS resume on gesture).
+    audio/Voice.ts      ← Synth/Voice (`force` option bypasses the throttle for keyboards/MIDI).
+    shaders.ts · color.ts (buildPalette) · music.ts · index.ts
+  experience/           ← /experience logic, framework-agnostic (no React):
+    stage.ts            ← Stage: dedicated ChromaEngine, or a soft color field (reduced motion /
+                          no WebGL2); FlashGuard on every drop; arm() creates the GL lazily; capture().
+    flash-guard.ts      ← ≤ 3 bright flashes per rolling second (others softened), ≤ 14 drops/s.
+    mic.ts              ← MicAnalyser: getUserMedia → AnalyserNode → pitchy; RMS dBFS; never
+                          recorded/sent, not routed to speakers.
+    file-player.ts      ← FilePlayer: local file (object URL) → AnalyserNode; per-octave onset +
+                          dominant frequency (parabolic peak).
+    midi.ts             ← Web MIDI note-on (requested on click only).
+    my-map.ts           ← user map: localStorage (try/catch), JSON export, fingerprint PNG.
+    notes.ts · readout.ts (DOM-direct note readout + throttled SR announcements) · download.ts
   components/
     Header.astro        ← fixed header: logo, links (Experience, Spaces, About, Waitlist),
                           EN/ES, sound toggle. Phones show only Waitlist.
@@ -61,6 +76,10 @@ src/
       Waitlist.astro    ← Netlify Forms (email, language, synesthesia y/n/unsure, honeypot).
     NoteKeyboard.tsx    ← 12-key color keyboard (client:visible): engine ripple + synth note.
     FeatureCta.astro    ← "Coming soon" pill or live link (from FEATURES) + secondary link.
+    ExperiencePage.astro← /experience page (header without section nav, island, no footer).
+    experience/         ← React UI for /experience (client:load): Experience.tsx (shell:
+                          notice, tabs, stage, capture, fullscreen, drag & drop), VoicePanel,
+                          PlayPanel, ListenPanel, ColorsPanel, context.ts.
     SoundToggle.tsx · InstallButton.tsx · Footer.astro · Home.astro · ThanksPage.astro
   lib/
     sound-store.ts      ← global sound on/off shared between islands.
@@ -72,10 +91,11 @@ src/
     how-it-works.ts · teaser.ts · spaces.ts · not-found.ts
   i18n/                 ← en.ts, es.ts (typed by types.ts), index.ts helpers.
   layouts/Base.astro    ← <head>, SEO, hreflang, OG, JSON-LD, SW registration.
-  pages/  index (EN "/") · es/index ("/es/") · thanks + es/thanks (form no-JS fallback,
+  pages/  index (EN "/") · es/index ("/es/") · experience + es/experience · thanks + es/thanks (form no-JS fallback,
           noindex) · 404 (engine draws a subtle "404"; ES copy on /es/* paths) · robots.txt.ts
   styles/global.css     ← tokens, fonts, layout primitives (.container/.section/.eyebrow/.cta),
                           island styles.
+  styles/experience.css ← /experience (stage, dock, tabs, piano, transport, color map, notice).
 scripts/generate-icons.mjs ← PWA icons + OG images (og.png EN, og-es.png ES, with text via
                           opentype.js + Geist TTF from the `geist` devDependency).
 public/                 ← fonts, favicon.svg. public/icons/ is generated (gitignored).
@@ -106,12 +126,47 @@ Dev console: `window.__croma.setTuning({ exposure: 2 })` (dev only).
 
 Nothing below the fold costs anything at load:
 - Hero GL context: created on first interaction or when the idle breathing is due (~4 s).
+- /experience GL context: created on "Continue" (notice) or first interaction/emission.
 - Section engines (`mountLazyEngine`): only when within 200 px of the viewport; paused off-screen;
   all render through **one shared offscreen WebGL2 context** (`gl-core.ts`) and blit into their
   own 2D canvas ⇒ the page never holds more than 2 contexts (hero + shared).
 - GSAP/ScrollTrigger/Lenis: dynamic import on first scroll/wheel/touch/key (or 3.5 s after load).
   Content is never hidden before GSAP runs (no CSS pre-hiding) ⇒ no-JS / slow-JS safe.
 - Reveals use color, not opacity, where text must keep AA contrast (word scrub).
+
+## How /experience works
+
+- **Notice first**: photosensitivity notice (per session, `sessionStorage`); "Continue" arms the
+  stage (creates the GL engine). Reduced motion ⇒ the notice says color changes softly.
+- **Your voice**: explainer + privacy note → `getUserMedia` (no echo cancel/AGC) → pitchy each
+  frame. Gate: sensitivity slider maps to −30…−70 dBFS; clarity ≥ 0.88; 60–1600 Hz. Loudness ⇒
+  velocity and emission rate (new note emits immediately). Mic released when leaving the tab.
+- **Play**: 2-octave on-screen piano; computer keys by `event.code` (A S D F G H J K L ; ' white,
+  W E T Y U O P black, Z/X octave); Web MIDI on "Connect MIDI". Entering Play turns sound on
+  once (the tab click is the gesture). Notes use `Synth.play(..., { force: true })` (chords).
+- **Listen**: local file via object URL + `<audio>` → MediaElementSource → Analyser (FFT 4096),
+  8 octave bands with onset detection; play/pause, seekable progress (`aria-valuetext`); drag &
+  drop a file onto the stage. Paused when leaving the tab (file stays loaded).
+- **My colors**: 12 color pickers vs Marcus's map, saved in `localStorage` (`croma:my-map:v1`),
+  "See with my colors" (engine palette), export JSON, fingerprint PNG (1080×1350).
+- **Capture** (PNG of the stage + signature) · **Full screen** (with webkit fallback; hidden where
+  unsupported, e.g. iPhone) · **Low-power badge** when the engine drops below 45 fps.
+- **Offline**: once visited, the page is served network-first from the SW cache; all JS is precached.
+
+### Manual test script (/experience)
+
+1. Load `/experience/` → notice appears, focus on "Continue"; Enter closes it, focus → "Your voice".
+2. Voice: "Allow microphone" → sing/hold a note → readout e.g. "A4 · 440 Hz" in its color, meter
+   moves, ripples follow pitch (left = low). Silence hides the readout. "Stop microphone".
+3. Tabs: ← / → move between tabs. Play: sound turns on; press H (A4), X then A (C5); click keys;
+   "Connect MIDI" with a controller plugged in → status lists it; play notes on it.
+4. Listen: choose or drop an MP3/WAV/M4A → plays, ripples by band, readout of dominant note;
+   pause, seek with the slider (keyboard arrows work).
+5. My colors: change pickers → saved message; "See with my colors" → switch to Play and the
+   ripples use your colors; export JSON; create fingerprint PNG; reload → map persists.
+6. Capture → PNG download; Full screen → enters/exits.
+7. OS "reduce motion" on → soft color field, no ripples. 8. Go offline after a visit → reload works.
+9. Repeat on Safari macOS + iOS (sound after first tap), Firefox, and `/es/experience/`.
 
 ### Responsive
 
@@ -164,8 +219,11 @@ npm run preview   # serve dist/ (service worker active here, not in dev)
    Synesthesia, Story + keyboard, pinned How-it-works, Experience teaser, Spaces teaser,
    Waitlist (Netlify Forms), footer, 404, sitemap/robots/JSON-LD/OG, shared WebGL context,
    large-display scaling. Lighthouse 100/100/100/100 mobile + desktop (local CLI, `/` and `/es/`).
-4. **Platform `/experience`** — mic / file / MIDI input → pitch + timbre analysis → ChromaEngine.
-   When it ships: `FEATURES.experience = true`.
+4. **Platform `/experience`** — ✅ done (session 4): voice (pitchy), play (on-screen/computer
+   keyboard/Web MIDI), listen (local file FFT), my colors (local map, JSON, fingerprint PNG),
+   capture, fullscreen, low-power, flash guard, reduced-motion field, offline, EN/ES.
+   `FEATURES.experience = true` (landing teaser links here). Lighthouse 100×4 mobile + desktop.
+   Next for this phase: timbre detection (feeds `timbre` in the map), real-device QA.
 5. **360° Spaces `/spaces`** — immersive scenes (three.js allowed here only).
    When it ships: `FEATURES.spaces = true`.
 6. **Polish & awards submission** — perf/a11y audits, OG/press kit, case-study video, submissions.
@@ -181,3 +239,6 @@ npm run preview   # serve dist/ (service worker active here, not in dev)
 - Netlify Forms: after the first deploy, enable form detection in the Netlify UI
   (Forms → Enable) and set up email notifications for the `waitlist` form.
 - Waitlist submit only works on Netlify (locally it shows the error state — expected).
+- /experience needs real-device QA: Safari macOS/iOS (mic + AudioContext resume), Firefox
+  (Web MIDI asks for a site-permission add-on), Android Chrome. Automated tests used Chromium
+  with a fake mic (440 Hz file) and CPU WebGL (SwiftShader).

@@ -163,6 +163,17 @@ export class GLCore {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
+  /**
+   * Reads the bottom-left `w × h` region of the drawing buffer as RGBA rows
+   * (bottom-up, GL order). Call right after `draw()`, in the same task.
+   */
+  readPixels(w: number, h: number): Uint8Array {
+    const out = new Uint8Array(w * h * 4);
+    const gl = this.gl;
+    gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, out);
+    return out;
+  }
+
   destroy(): void {
     this.canvas.removeEventListener('webglcontextlost', this.onLost);
     this.canvas.removeEventListener('webglcontextrestored', this.onRestored);

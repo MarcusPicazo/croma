@@ -96,6 +96,8 @@ export interface Dictionary {
 
   thanks: { title: string; body: string; back: string };
 
+  experience: ExperienceDict;
+
   notFound: { title: string; body: string; back: string };
 
   footer: {
@@ -107,5 +109,74 @@ export interface Dictionary {
     install: string;
     iosInstall: string;
     rights: string;
+  };
+}
+
+/** Copy for /experience. `{x}` tokens are interpolated at runtime. */
+export interface ExperienceDict {
+  metaTitle: string;
+  metaDescription: string;
+  heading: string;
+  notice: { title: string; body: string; limits: string; reducedMotion: string; continue: string };
+  tabsLabel: string;
+  tabs: { voice: string; play: string; listen: string; colors: string };
+  toolbar: {
+    capture: string;
+    captured: string;
+    fullscreen: string;
+    exitFullscreen: string;
+    lowPower: string;
+    back: string;
+  };
+  /** e.g. "Detected note: {note}" */
+  srNote: string;
+  voice: {
+    title: string;
+    body: string;
+    privacy: string;
+    allow: string;
+    stop: string;
+    listening: string;
+    sensitivity: string;
+    level: string;
+    errors: { denied: string; notfound: string; insecure: string; unsupported: string; unknown: string };
+  };
+  play: {
+    keyboardLabel: string;
+    hint: string;
+    octave: string;
+    octaveDown: string;
+    octaveUp: string;
+    midiConnect: string;
+    midi: { unsupported: string; denied: string; none: string; connected: string };
+  };
+  listen: {
+    title: string;
+    body: string;
+    choose: string;
+    formats: string;
+    drop: string;
+    play: string;
+    pause: string;
+    progress: string;
+    error: string;
+  };
+  colors: {
+    title: string;
+    body: string;
+    marcus: string;
+    yours: string;
+    /** e.g. "{note}: your color" */
+    noteColor: string;
+    useOnStage: string;
+    resetMarcus: string;
+    resetBlank: string;
+    name: string;
+    export: string;
+    fingerprint: string;
+    saved: string;
+    notSaved: string;
+    fingerprintTitle: string;
+    fingerprintFooter: string;
   };
 }

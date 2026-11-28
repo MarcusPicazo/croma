@@ -4,7 +4,7 @@
  * into a real link to it (EN "/experience/", ES "/es/experience/", etc.).
  */
 export const FEATURES = {
-  experience: false,
+  experience: true,
   spaces: false,
 } as const;
 

@@ -1,3 +1,5 @@
+import { audioSupported, getAudioContext } from './context';
+
 /**
  * Soft bell synth for ChromaEngine.
  *
@@ -16,6 +18,8 @@ export interface VoiceOptions {
   hold?: number;
   /** Detune in cents (default 0). */
   detune?: number;
+  /** Bypass the note-on throttle (deliberate playing: keyboards, MIDI, chords). */
+  force?: boolean;
 }
 
 const MAX_VOICES = 8;
@@ -140,7 +144,7 @@ export class Synth {
   private enabled = false;
 
   static isSupported(): boolean {
-    return typeof window !== 'undefined' && 'AudioContext' in window;
+    return audioSupported();
   }
 
   get isEnabled(): boolean {
@@ -166,8 +170,7 @@ export class Synth {
     const now = ctx.currentTime;
     this.master.gain.cancelScheduledValues(now);
     this.master.gain.setTargetAtTime(0, now, 0.06);
-    await new Promise((r) => setTimeout(r, 400));
-    if (!this.enabled && ctx.state === 'running') await ctx.suspend();
+    // The context is shared (mic, file playback), so it is never suspended here.
   }
 
   /** Plays a note. Throttled; returns false if skipped. */
@@ -175,7 +178,7 @@ export class Synth {
     const ctx = this.ctx;
     if (!this.enabled || !ctx || !this.bus || ctx.state !== 'running') return false;
     const now = ctx.currentTime;
-    if (now - this.lastNoteAt < MIN_INTERVAL) return false;
+    if (!opts.force && now - this.lastNoteAt < MIN_INTERVAL) return false;
     this.lastNoteAt = now;
 
     this.voices = this.voices.filter((v) => !v.done);
@@ -184,16 +187,16 @@ export class Synth {
     return true;
   }
 
-  async destroy(): Promise<void> {
+  destroy(): void {
     this.enabled = false;
     this.voices.forEach((v) => v.steal());
     this.voices = [];
-    await this.ctx?.close();
+    this.master?.disconnect();
     this.ctx = null;
   }
 
   private build(): void {
-    const ctx = new AudioContext({ latencyHint: 'interactive' });
+    const ctx = getAudioContext();
     const limiter = new DynamicsCompressorNode(ctx, {
       threshold: -14,
       knee: 8,

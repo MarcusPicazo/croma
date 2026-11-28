@@ -33,6 +33,21 @@ NOTE_NAMES.forEach((name, i) => {
   BASE_LINEAR[i * 3 + 2] = srgbToLinear(b);
 });
 
+/**
+ * Builds a linear-light palette table (12 × rgb) from 12 hex colors, C → B.
+ * Used for user-defined maps ("My colors").
+ */
+export function buildPalette(hexes: readonly string[]): Float32Array {
+  const out = new Float32Array(36);
+  for (let i = 0; i < 12; i++) {
+    const [r, g, b] = hexToRgb(hexes[i] ?? '#ffffff');
+    out[i * 3] = srgbToLinear(r);
+    out[i * 3 + 1] = srgbToLinear(g);
+    out[i * 3 + 2] = srgbToLinear(b);
+  }
+  return out;
+}
+
 const FALLBACK_OCTAVE: OctaveParams = { gain: 1, saturation: 1, whiten: 0, waveScale: 1 };
 
 export function octaveParams(octave: number): OctaveParams {
@@ -51,6 +66,8 @@ export function writeNoteColor(
   octave: number,
   timbre?: Timbre,
   brightness = 1,
+  /** Optional palette from `buildPalette` (defaults to Marcus's map). */
+  base: Float32Array = BASE_LINEAR,
 ): number {
   const pc = pitchClass(note);
   const oct = octaveParams(octave);
@@ -60,9 +77,9 @@ export function writeNoteColor(
   const gain = oct.gain * (tm?.gain ?? 1) * brightness;
   const whiten = Math.min(1, oct.whiten + (tm?.whiten ?? 0));
 
-  let r = BASE_LINEAR[pc * 3]!;
-  let g = BASE_LINEAR[pc * 3 + 1]!;
-  let b = BASE_LINEAR[pc * 3 + 2]!;
+  let r = base[pc * 3]!;
+  let g = base[pc * 3 + 1]!;
+  let b = base[pc * 3 + 2]!;
   const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
   r = Math.max(0, lum + (r - lum) * sat);
   g = Math.max(0, lum + (g - lum) * sat);

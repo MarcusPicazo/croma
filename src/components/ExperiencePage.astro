@@ -1,0 +1,34 @@
+---
+import '../styles/experience.css';
+import Base from '../layouts/Base.astro';
+import Header from './Header.astro';
+import Experience from './experience/Experience.tsx';
+import { BRAND } from '../config/brand';
+import { t, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const all = t(locale);
+const dict = all.experience;
+---
+
+<Base locale={locale} title={dict.metaTitle} description={dict.metaDescription} path="/experience/">
+  <Header locale={locale} path="/experience/" showNav={false} />
+  <main id="main" tabindex="-1" class="xp-main">
+    <h1 class="visually-hidden">{dict.heading}</h1>
+    <Experience
+      client:load
+      dict={dict}
+      noteNames={all.story.keyboard.noteNames}
+      signature={`${BRAND.name} — ${BRAND.tagline[locale]}`}
+    />
+  </main>
+</Base>
+
+<style>
+  .xp-main:focus {
+    outline: none;
+  }
+</style>
