@@ -11,7 +11,8 @@ export const prefersReducedMotion = (): boolean =>
 /**
  * Creates a ChromaEngine only when the canvas approaches the viewport
  * (a WebGL context is expensive; most sections are below the fold).
- * The engine then pauses itself whenever it leaves the viewport.
+ * The engine then pauses itself whenever it leaves the viewport, and renders
+ * through the page's single shared WebGL2 context unless told otherwise.
  * With reduced motion or without WebGL2 it never starts and `onFallback` runs.
  */
 export function mountLazyEngine(
@@ -34,6 +35,7 @@ export function mountLazyEngine(
         io = null;
         try {
           engine = new ChromaEngine(canvas, {
+            sharedContext: true, // one WebGL context for all section instances
             ...options,
             onError: (err) => {
               console.warn('[Croma] engine error', err);

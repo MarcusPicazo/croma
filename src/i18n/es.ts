@@ -14,7 +14,7 @@ const es: Dictionary = {
     languageNav: 'Idioma',
     mainNav: 'Principal',
   },
-  nav: { experience: 'Experiencia', about: 'Sobre mí', waitlist: 'Lista de espera' },
+  nav: { experience: 'Experiencia', spaces: 'Espacios', about: 'Sobre mí', waitlist: 'Lista de espera' },
   lang_switch: { en: 'EN', es: 'ES', enLabel: 'English', esLabel: 'Español' },
   hero: {
     title: BRAND.tagline.es,
@@ -85,11 +85,23 @@ const es: Dictionary = {
 
   teaser: {
     eyebrow: 'Muy pronto',
-    title: 'Canta, toca o habla — y mira tu sonido.',
+    title: 'Canta, toca o habla, y mira tu sonido.',
     body: `La experiencia ${BRAND.name} convierte cualquier sonido a tu alrededor en color vivo, en tiempo real, directamente en tu navegador.`,
-    cta: 'Únete a la lista',
+    open: 'Abrir la experiencia',
+    soon: 'Próximamente',
+    secondary: 'Únete a la lista',
     listening: 'Escuchando',
     mockupLabel: 'Vista previa de la experiencia Croma: una melodía convertida en ondas de color.',
+  },
+
+  spaces: {
+    eyebrow: 'Espacios · 360°',
+    title: 'Entra a como yo escucho el mundo.',
+    body: 'Espacios inmersivos en 360° donde cada sonido a tu alrededor se convierte en luz.',
+    open: 'Entrar a Espacios',
+    soon: 'Próximamente',
+    secondary: 'Avísame',
+    posterLabel: 'Póster de Espacios: ondas de luz de color, lentas y profundas, sobre negro.',
   },
 
   waitlist: {
@@ -125,7 +137,7 @@ const es: Dictionary = {
 
   footer: {
     designedBy: `Diseñado y desarrollado por ${BRAND.author.name}:`,
-    roles: 'físico, desarrollador, músico.',
+    roles: 'físico, músico, desarrollador.',
     linkedin: 'LinkedIn',
     portfolio: 'marcusescalona.art',
     typeface: 'Tipografía: Geist de Vercel (SIL Open Font License).',

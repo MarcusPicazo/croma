@@ -14,7 +14,7 @@ const en: Dictionary = {
     languageNav: 'Language',
     mainNav: 'Main',
   },
-  nav: { experience: 'Experience', about: 'About', waitlist: 'Waitlist' },
+  nav: { experience: 'Experience', spaces: 'Spaces', about: 'About', waitlist: 'Waitlist' },
   lang_switch: { en: 'EN', es: 'ES', enLabel: 'English', esLabel: 'Español' },
   hero: {
     title: BRAND.tagline.en,
@@ -84,9 +84,21 @@ const en: Dictionary = {
     eyebrow: 'Coming soon',
     title: 'Sing, play or speak — and see your sound.',
     body: `The ${BRAND.name} experience turns any sound around you into living color, in real time, right in your browser.`,
-    cta: 'Join the waitlist',
+    open: 'Open the experience',
+    soon: 'Coming soon',
+    secondary: 'Join the waitlist',
     listening: 'Listening',
     mockupLabel: 'Preview of the Croma experience: a melody rendered as ripples of color.',
+  },
+
+  spaces: {
+    eyebrow: 'Spaces · 360°',
+    title: 'Step inside the way I hear the world.',
+    body: 'Immersive 360° spaces where every sound around you becomes light.',
+    open: 'Enter Spaces',
+    soon: 'Coming soon',
+    secondary: 'Get notified',
+    posterLabel: 'Poster for Spaces: slow, deep waves of colored light on black.',
   },
 
   waitlist: {
@@ -122,7 +134,7 @@ const en: Dictionary = {
 
   footer: {
     designedBy: `Designed & engineered by ${BRAND.author.name}:`,
-    roles: 'physicist, developer, musician.',
+    roles: 'physicist, musician, developer.',
     linkedin: 'LinkedIn',
     portfolio: 'marcusescalona.art',
     typeface: 'Typeface: Geist by Vercel (SIL Open Font License).',

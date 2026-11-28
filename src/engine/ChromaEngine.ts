@@ -1,7 +1,10 @@
 import { HERO_TUNING, type HeroTuning } from '../config/hero-tuning';
 import type { NoteName, Timbre } from '../config/synesthesia-map';
 import { writeNoteColor } from './color';
-import { FRAGMENT_SHADER, MAX_DROPS, MAX_RINGS, VERTEX_SHADER } from './shaders';
+import { GLCore, acquireSharedCore, releaseSharedCore } from './gl-core';
+import { MAX_DROPS } from './shaders';
+
+export { ChromaEngineUnsupportedError } from './gl-core';
 
 /** A single "drop" of sound-as-light. */
 export interface ChromaDrop {
@@ -36,24 +39,13 @@ export interface ChromaEngineOptions {
   onReady?: () => void;
   /** Called if the GPU program fails to compile/link (the engine stops itself). */
   onError?: (error: Error) => void;
+  /**
+   * Render through the page's single shared offscreen WebGL2 context and copy
+   * into this canvas (2D). Use for small section instances; keep the
+   * full-screen hero dedicated. Default false.
+   */
+  sharedContext?: boolean;
 }
-
-export class ChromaEngineUnsupportedError extends Error {
-  constructor() {
-    super('WebGL2 is not available');
-    this.name = 'ChromaEngineUnsupportedError';
-  }
-}
-
-type UniformName =
-  | 'uPixelRatio' | 'uTime' | 'uCount' | 'uDrops' | 'uColors' | 'uSpeed' | 'uLife'
-  | 'uThickness' | 'uRingSpacing' | 'uRings' | 'uExposure' | 'uDispersion' | 'uCore'
-  | 'uInterference' | 'uGrain' | 'uFrame';
-
-const UNIFORMS: readonly UniformName[] = [
-  'uPixelRatio', 'uTime', 'uCount', 'uDrops', 'uColors', 'uSpeed', 'uLife', 'uThickness',
-  'uRingSpacing', 'uRings', 'uExposure', 'uDispersion', 'uCore', 'uInterference', 'uGrain', 'uFrame',
-];
 
 const NEVER = -1e9;
 /** Rebase the clock after this many seconds (when idle) to keep float32 precision. */
@@ -76,17 +68,12 @@ export class ChromaEngine {
   }
 
   readonly canvas: HTMLCanvasElement;
-  private gl: WebGL2RenderingContext;
-  private program: WebGLProgram | null = null;
-  /** Shaders compile asynchronously (KHR_parallel_shader_compile); true once linked. */
-  private programReady = false;
-  private parallelCompile: { COMPLETION_STATUS_KHR: number } | null = null;
-  private shaders: WebGLShader[] = [];
-  private vao: WebGLVertexArrayObject | null = null;
-  private loc = {} as Record<UniformName, WebGLUniformLocation | null>;
+  private readonly core: GLCore;
+  /** 2D context of the visible canvas (shared mode only). */
+  private readonly ctx2d: CanvasRenderingContext2D | null = null;
+  private readonly shared: boolean;
 
   private tuning: HeroTuning;
-  private tuningDirty = true;
   private readonly opts: Required<Pick<ChromaEngineOptions, 'autoResize' | 'autoPause' | 'adaptiveQuality'>> &
     Pick<ChromaEngineOptions, 'onFrame' | 'onReady' | 'onError'>;
 
@@ -107,7 +94,7 @@ export class ChromaEngine {
   private running = false;
   private blankPresented = false;
   private readyFired = false;
-  private contextLost = false;
+  private failed = false;
   private docHidden = typeof document !== 'undefined' && document.hidden;
   private onScreen = true;
 
@@ -135,26 +122,17 @@ export class ChromaEngine {
       onError: options.onError,
     };
 
-    const gl = canvas.getContext('webgl2', {
-      alpha: false,
-      antialias: false,
-      depth: false,
-      stencil: false,
-      premultipliedAlpha: false,
-      preserveDrawingBuffer: false,
-      powerPreference: 'default',
-      desynchronized: true,
-    });
-    if (!gl) throw new ChromaEngineUnsupportedError();
-    this.gl = gl;
-    this.parallelCompile = gl.getExtension('KHR_parallel_shader_compile') as { COMPLETION_STATUS_KHR: number } | null;
+    this.shared = options.sharedContext ?? false;
+    if (this.shared) {
+      const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
+      if (!ctx) throw new Error('ChromaEngine: 2D context unavailable');
+      this.ctx2d = ctx;
+      this.core = acquireSharedCore();
+    } else {
+      this.core = new GLCore(canvas);
+    }
 
     for (let i = 0; i < MAX_DROPS; i++) this.ringPos[i * 4 + 2] = NEVER;
-
-    this.initGL();
-
-    canvas.addEventListener('webglcontextlost', this.handleContextLost, false);
-    canvas.addEventListener('webglcontextrestored', this.handleContextRestored, false);
 
     if (this.opts.autoResize && typeof ResizeObserver !== 'undefined') {
       this.resizeObserver = new ResizeObserver(() => this.resize());
@@ -214,8 +192,7 @@ export class ChromaEngine {
 
   setTuning(partial: Partial<HeroTuning>): void {
     const dprChanged = partial.dprCap !== undefined && partial.dprCap !== this.tuning.dprCap;
-    this.tuning = { ...this.tuning, ...partial };
-    this.tuningDirty = true;
+    this.tuning = { ...this.tuning, ...partial }; // new identity ⇒ GLCore re-uploads uniforms
     this.blankPresented = false;
     if (dprChanged) this.resize();
   }
@@ -239,81 +216,22 @@ export class ChromaEngine {
     this.resizeObserver?.disconnect();
     this.intersectionObserver?.disconnect();
     document.removeEventListener('visibilitychange', this.handleVisibility);
-    this.canvas.removeEventListener('webglcontextlost', this.handleContextLost);
-    this.canvas.removeEventListener('webglcontextrestored', this.handleContextRestored);
-    const gl = this.gl;
-    for (const sh of this.shaders) gl.deleteShader(sh);
-    if (this.program) gl.deleteProgram(this.program);
-    if (this.vao) gl.deleteVertexArray(this.vao);
-    this.shaders = [];
-    this.program = null;
-    this.programReady = false;
-    this.vao = null;
+    if (this.shared) releaseSharedCore(this.core);
+    else this.core.destroy();
   }
 
   // ───────────────────────────── Internals ─────────────────────────────
 
-  /**
-   * Kicks off shader compilation without blocking: status is only queried once
-   * the driver reports completion (see `pollProgram`), so the main thread never
-   * stalls on the compiler.
-   */
-  private initGL(): void {
-    const gl = this.gl;
-    const program = gl.createProgram();
-    const vs = gl.createShader(gl.VERTEX_SHADER);
-    const fs = gl.createShader(gl.FRAGMENT_SHADER);
-    if (!program || !vs || !fs) return; // context lost; restored handler retries
-    gl.shaderSource(vs, VERTEX_SHADER);
-    gl.shaderSource(fs, FRAGMENT_SHADER);
-    gl.compileShader(vs);
-    gl.compileShader(fs);
-    gl.attachShader(program, vs);
-    gl.attachShader(program, fs);
-    gl.linkProgram(program);
-    this.shaders = [vs, fs];
-    this.program = program;
-    this.programReady = false;
-    this.vao = gl.createVertexArray();
-    gl.disable(gl.DEPTH_TEST);
-    gl.disable(gl.BLEND);
-    this.tuningDirty = true;
-    this.blankPresented = false;
-  }
-
-  /** Returns true once the program is linked and usable. */
-  private pollProgram(): boolean {
-    if (this.programReady) return true;
-    const gl = this.gl;
-    const program = this.program;
-    if (!program) return false;
-    if (this.parallelCompile && !gl.getProgramParameter(program, this.parallelCompile.COMPLETION_STATUS_KHR)) {
-      return false;
-    }
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      if (gl.isContextLost()) return false;
-      const logs = [gl.getProgramInfoLog(program), ...this.shaders.map((sh) => gl.getShaderInfoLog(sh))];
-      this.fail(new Error(`ChromaEngine: shader link failed\n${logs.filter(Boolean).join('\n')}`));
-      return false;
-    }
-    for (const sh of this.shaders) {
-      gl.detachShader(program, sh);
-      gl.deleteShader(sh);
-    }
-    this.shaders = [];
-    for (const name of UNIFORMS) this.loc[name] = gl.getUniformLocation(program, name);
-    this.programReady = true;
-    return true;
-  }
-
   private fail(error: Error): void {
+    if (this.failed) return;
+    this.failed = true;
     this.stop();
     if (this.opts.onError) this.opts.onError(error);
     else console.error(error);
   }
 
   private updateRunning(): void {
-    const should = this.wanted && !this.docHidden && this.onScreen && !this.contextLost;
+    const should = this.wanted && !this.docHidden && this.onScreen && !this.failed;
     if (should === this.running) return;
     this.running = should;
     if (should) {
@@ -339,7 +257,10 @@ export class ChromaEngine {
     if (Math.min(window.devicePixelRatio || 1, this.tuning.dprCap) !== this.dpr) this.resize();
 
     this.opts.onFrame?.(t, dt);
-    if (!this.pollProgram()) return;
+    if (!this.core.poll()) {
+      if (this.core.error) this.fail(this.core.error);
+      return;
+    }
 
     // Compact live drops into the upload buffers (CSS px, y-up).
     const life = this.tuning.dropLife;
@@ -380,36 +301,14 @@ export class ChromaEngine {
   };
 
   private draw(t: number, n: number): void {
-    const gl = this.gl;
-    if (!this.program) return;
-    gl.viewport(0, 0, this.canvas.width, this.canvas.height);
-    gl.useProgram(this.program);
-    gl.bindVertexArray(this.vao);
-
-    if (this.tuningDirty) {
-      const tu = this.tuning;
-      gl.uniform1f(this.loc.uSpeed, tu.waveSpeed);
-      gl.uniform1f(this.loc.uLife, tu.dropLife);
-      gl.uniform1f(this.loc.uThickness, tu.ringThickness);
-      gl.uniform1f(this.loc.uRingSpacing, tu.ringSpacing);
-      gl.uniform1i(this.loc.uRings, Math.max(1, Math.min(MAX_RINGS, Math.round(tu.ringCount))));
-      gl.uniform1f(this.loc.uExposure, tu.exposure);
-      gl.uniform1f(this.loc.uDispersion, tu.dispersion);
-      gl.uniform1f(this.loc.uCore, tu.coreGlow);
-      gl.uniform1f(this.loc.uInterference, tu.interference);
-      gl.uniform1f(this.loc.uGrain, tu.grain);
-      this.tuningDirty = false;
-    }
-
-    gl.uniform1f(this.loc.uPixelRatio, this.canvas.width / this.cssW);
-    gl.uniform1f(this.loc.uTime, t);
-    gl.uniform1i(this.loc.uCount, n);
-    gl.uniform1ui(this.loc.uFrame, this.frameIndex++ & 0xffff);
-    if (n > 0) {
-      gl.uniform4fv(this.loc.uDrops, this.upPos, 0, n * 4);
-      gl.uniform4fv(this.loc.uColors, this.upCol, 0, n * 4);
-    }
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    const w = this.canvas.width;
+    const h = this.canvas.height;
+    const core = this.core;
+    if (this.shared) core.ensureSize(w, h);
+    core.draw(w, h, w / this.cssW, t, n, this.upPos, this.upCol, this.tuning, this.frameIndex++);
+    // Shared mode: copy the freshly rendered bottom-left region into our canvas
+    // (same task, so the drawing buffer is still valid).
+    if (this.ctx2d) this.ctx2d.drawImage(core.canvas, 0, core.canvas.height - h, w, h, 0, 0, w, h);
   }
 
   /** Drops resolution (never below 50%) if frames stay slow; never oscillates back up. */
@@ -442,23 +341,6 @@ export class ChromaEngine {
     const entry = entries[entries.length - 1];
     if (!entry) return;
     this.onScreen = entry.isIntersecting;
-    this.updateRunning();
-  };
-
-  private readonly handleContextLost = (e: Event): void => {
-    e.preventDefault();
-    this.contextLost = true;
-    this.program = null;
-    this.programReady = false;
-    this.shaders = [];
-    this.vao = null;
-    this.updateRunning();
-  };
-
-  private readonly handleContextRestored = (): void => {
-    this.contextLost = false;
-    this.initGL();
-    this.resize();
     this.updateRunning();
   };
 }

@@ -18,7 +18,7 @@ export interface Dictionary {
     languageNav: string;
     mainNav: string;
   };
-  nav: { experience: string; about: string; waitlist: string };
+  nav: { experience: string; spaces: string; about: string; waitlist: string };
   lang_switch: { en: string; es: string; enLabel: string; esLabel: string };
   hero: { title: string; subtitle: string; hintPointer: string; hintTouch: string };
   sound: { label: string; on: string; off: string };
@@ -58,9 +58,21 @@ export interface Dictionary {
     eyebrow: string;
     title: string;
     body: string;
-    cta: string;
+    open: string;
+    soon: string;
+    secondary: string;
     listening: string;
     mockupLabel: string;
+  };
+
+  spaces: {
+    eyebrow: string;
+    title: string;
+    body: string;
+    open: string;
+    soon: string;
+    secondary: string;
+    posterLabel: string;
   };
 
   waitlist: {

@@ -1,0 +1,56 @@
+---
+import { FEATURES, type Feature } from '../config/features';
+import { localePath, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  feature: Feature;
+  /** Label of the live link (when the feature ships). */
+  openLabel: string;
+  /** Label of the pill while the route doesn't exist. */
+  soonLabel: string;
+  /** Secondary link (e.g. join the waitlist). */
+  secondaryLabel?: string;
+  secondaryHref?: string;
+  align?: 'center' | 'start';
+}
+const { locale, feature, openLabel, soonLabel, secondaryLabel, secondaryHref, align = 'center' } = Astro.props;
+const live = FEATURES[feature];
+---
+
+<div class="feature-cta" data-align={align}>
+  {
+    live ? (
+      <a class="cta" href={localePath(locale, `/${feature}/`)}>
+        {openLabel}
+        <span aria-hidden="true">→</span>
+      </a>
+    ) : (
+      <span class="cta cta--soon">
+        <span class="soon-dot" aria-hidden="true" />
+        {soonLabel}
+      </span>
+    )
+  }
+  {
+    secondaryLabel && secondaryHref && (
+      <a class="link-arrow" href={secondaryHref}>
+        {secondaryLabel}
+        <span aria-hidden="true">→</span>
+      </a>
+    )
+  }
+</div>
+
+<style>
+  .feature-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 14px 28px;
+  }
+  .feature-cta[data-align='start'] {
+    justify-content: flex-start;
+  }
+</style>

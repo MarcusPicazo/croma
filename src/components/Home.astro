@@ -8,6 +8,7 @@ import Story from './sections/Story.astro';
 import HowItWorks from './sections/HowItWorks.astro';
 import Teaser from './sections/Teaser.astro';
 import Waitlist from './sections/Waitlist.astro';
+import Spaces from './sections/Spaces.astro';
 import type { Locale } from '../i18n';
 
 interface Props {
@@ -24,6 +25,7 @@ const { locale } = Astro.props;
     <Story locale={locale} />
     <HowItWorks locale={locale} />
     <Teaser locale={locale} />
+    <Spaces locale={locale} />
     <Waitlist locale={locale} />
   </main>
   <Footer locale={locale} />

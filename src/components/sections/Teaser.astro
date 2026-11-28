@@ -1,6 +1,7 @@
 ---
 import { BRAND } from '../../config/brand';
 import { t, type Locale } from '../../i18n';
+import FeatureCta from '../FeatureCta.astro';
 
 interface Props {
   locale: Locale;
@@ -42,7 +43,14 @@ const BARS = Array.from({ length: 24 }, (_, i) => 0.35 + 0.65 * Math.abs(Math.si
     </div>
 
     <div class="cta-row" data-reveal>
-      <a class="cta" href="#waitlist">{dict.cta}<span aria-hidden="true">→</span></a>
+      <FeatureCta
+        locale={locale}
+        feature="experience"
+        openLabel={dict.open}
+        soonLabel={dict.soon}
+        secondaryLabel={dict.secondary}
+        secondaryHref="#waitlist"
+      />
     </div>
   </div>
 </section>

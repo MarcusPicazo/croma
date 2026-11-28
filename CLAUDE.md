@@ -39,20 +39,28 @@ src/
     synesthesia-map.ts  ← Marcus's map: 12 notes → hex, per-octave params, optional per-timbre.
                           ⚠ PROVISIONAL values until phase 2.
     hero-tuning.ts      ← HERO_TUNING: every knob of the hero effect.
+    features.ts         ← FEATURES flags (experience, spaces): false ⇒ "Coming soon" pills;
+                          true ⇒ real links to /experience/ and /spaces/ (per locale).
   engine/               ← UI-independent engine (no DOM except its canvas).
     ChromaEngine.ts     ← WebGL2 renderer. API: new ChromaEngine(canvas, opts), emit(), start(),
                           stop(), resize(), destroy(), setTuning(partial), now(), liveDrops.
+                          Option `sharedContext` renders via the shared offscreen core.
+    gl-core.ts          ← GLCore (context + program + draw). Dedicated (hero, 404) or the
+                          single shared offscreen core (acquireSharedCore/releaseSharedCore).
     shaders.ts · color.ts · music.ts · audio/Voice.ts · index.ts
   components/
-    Header.astro        ← fixed header: logo, section links, EN/ES, sound toggle.
+    Header.astro        ← fixed header: logo, links (Experience, Spaces, About, Waitlist),
+                          EN/ES, sound toggle. Phones show only Waitlist.
     Hero.astro + HeroCanvas.tsx (client:load) + hero/hero-controller.ts
     sections/
       Synesthesia.astro ← "What is synesthesia?" word-by-word reveal; [word|NOTE] keywords.
       Story.astro       ← "This is how I see it" (#about) + NoteKeyboard island.
       HowItWorks.astro  ← pinned 3-step Sound → Frequency → Color (canvas 2D wave).
-      Teaser.astro      ← "Coming soon" (#experience): mockup driven by a ChromaEngine melody.
+      Teaser.astro      ← #experience: mockup driven by a ChromaEngine melody + FeatureCta.
+      Spaces.astro      ← #spaces: black poster with slow deep waves + FeatureCta.
       Waitlist.astro    ← Netlify Forms (email, language, synesthesia y/n/unsure, honeypot).
     NoteKeyboard.tsx    ← 12-key color keyboard (client:visible): engine ripple + synth note.
+    FeatureCta.astro    ← "Coming soon" pill or live link (from FEATURES) + secondary link.
     SoundToggle.tsx · InstallButton.tsx · Footer.astro · Home.astro · ThanksPage.astro
   lib/
     sound-store.ts      ← global sound on/off shared between islands.
@@ -61,7 +69,7 @@ src/
   scripts/
     motion.ts           ← Lenis + GSAP/ScrollTrigger (lazy), reveals ([data-reveal]),
                           word scrub ([data-words]), smooth anchors; onMotionReady(cb).
-    how-it-works.ts · teaser.ts · not-found.ts
+    how-it-works.ts · teaser.ts · spaces.ts · not-found.ts
   i18n/                 ← en.ts, es.ts (typed by types.ts), index.ts helpers.
   layouts/Base.astro    ← <head>, SEO, hreflang, OG, JSON-LD, SW registration.
   pages/  index (EN "/") · es/index ("/es/") · thanks + es/thanks (form no-JS fallback,
@@ -98,10 +106,18 @@ Dev console: `window.__croma.setTuning({ exposure: 2 })` (dev only).
 
 Nothing below the fold costs anything at load:
 - Hero GL context: created on first interaction or when the idle breathing is due (~4 s).
-- Section engines (`mountLazyEngine`): only when within 200 px of the viewport; paused off-screen.
+- Section engines (`mountLazyEngine`): only when within 200 px of the viewport; paused off-screen;
+  all render through **one shared offscreen WebGL2 context** (`gl-core.ts`) and blit into their
+  own 2D canvas ⇒ the page never holds more than 2 contexts (hero + shared).
 - GSAP/ScrollTrigger/Lenis: dynamic import on first scroll/wheel/touch/key (or 3.5 s after load).
   Content is never hidden before GSAP runs (no CSS pre-hiding) ⇒ no-JS / slow-JS safe.
 - Reveals use color, not opacity, where text must keep AA contrast (word scrub).
+
+### Responsive
+
+375 px → 2560 px. Phones: header shows Waitlist only; pinned How-it-works shows only the
+active step's body. ≥ 1920 px / ≥ 2400 px: wider `--max` and a larger root font size so
+rem-capped type scales with the screen.
 
 ## Conventions
 
@@ -144,12 +160,14 @@ npm run preview   # serve dist/ (service worker active here, not in dev)
    PWA (manifest, generated icons, SW), Netlify config.
 2. **Marcus's real colors** — ⏳ pending (needs Marcus). Replace `synesthesia-map.ts` (notes,
    octave curve, timbres) with Marcus's actual perception; re-tune `HERO_TUNING` against them.
-3. **Full landing** — ✅ done (session 2), copy placeholders pending (see below).
-   Synesthesia, Story + keyboard, pinned How-it-works, Teaser, Waitlist (Netlify Forms),
-   footer, 404, sitemap/robots/JSON-LD/OG. Lighthouse 100/100/100/100 mobile + desktop
-   (local CLI, `/` and `/es/`).
+3. **Full landing** — ✅ done (sessions 2–3), copy placeholders pending (see below).
+   Synesthesia, Story + keyboard, pinned How-it-works, Experience teaser, Spaces teaser,
+   Waitlist (Netlify Forms), footer, 404, sitemap/robots/JSON-LD/OG, shared WebGL context,
+   large-display scaling. Lighthouse 100/100/100/100 mobile + desktop (local CLI, `/` and `/es/`).
 4. **Platform `/experience`** — mic / file / MIDI input → pitch + timbre analysis → ChromaEngine.
+   When it ships: `FEATURES.experience = true`.
 5. **360° Spaces `/spaces`** — immersive scenes (three.js allowed here only).
+   When it ships: `FEATURES.spaces = true`.
 6. **Polish & awards submission** — perf/a11y audits, OG/press kit, case-study video, submissions.
 
 ### Open items / notes
@@ -157,6 +175,8 @@ npm run preview   # serve dist/ (service worker active here, not in dev)
 - `BRAND.siteUrl` is a placeholder (`https://croma.netlify.app`) — set the real domain
   (canonical, hreflang, sitemap, robots and OG URLs all derive from it).
 - Copy Marcus must write: `story.paragraphs` (3 placeholders) in `i18n/en.ts` + `es.ts`.
+  Copy Marcus should review (drafted by Claude): synesthesia statement, story title, how
+  steps, teaser/spaces body copy, waitlist, 404.
 - Fact to verify with a source: `synesthesia.notes[1]` (TODO in both dictionaries).
 - Netlify Forms: after the first deploy, enable form detection in the Netlify UI
   (Forms → Enable) and set up email notifications for the `waitlist` form.
