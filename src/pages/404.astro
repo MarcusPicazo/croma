@@ -1,0 +1,111 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import { t } from '../i18n';
+import { BRAND } from '../config/brand';
+
+const en = t('en').notFound;
+const es = t('es').notFound;
+---
+
+<Base locale="en" title={`404 — ${BRAND.name}`} noindex alternates={false}>
+  <Header locale="en" showNav={false} />
+  <main id="main" tabindex="-1" class="nf" data-nf data-es={JSON.stringify(es)}>
+    <canvas class="nf-canvas" data-nf-canvas aria-hidden="true"></canvas>
+    <div class="nf-poster" aria-hidden="true"><span>404</span></div>
+    <div class="nf-copy">
+      <p class="code">404</p>
+      <h1 data-nf-title>{en.title}</h1>
+      <p class="body" data-nf-body>{en.body}</p>
+      <a class="cta" href="/" data-nf-back>{en.back}</a>
+    </div>
+  </main>
+</Base>
+
+<script>
+  import { initNotFound } from '../scripts/not-found';
+  const root = document.querySelector<HTMLElement>('[data-nf]');
+  if (root) initNotFound(root);
+</script>
+
+<style>
+  .nf {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    min-height: 100svh;
+    overflow: hidden;
+    padding: var(--header-h) var(--gutter);
+    text-align: center;
+    background: #000;
+  }
+  .nf:focus {
+    outline: none;
+  }
+  .nf-canvas,
+  .nf-poster {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .nf-canvas {
+    display: block;
+    opacity: 0;
+    transition: opacity 1.2s var(--ease-out);
+  }
+  .nf[data-live='true'] .nf-canvas {
+    opacity: 1;
+  }
+  .nf-poster {
+    display: grid;
+    place-items: center;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .nf-poster span {
+    font-size: min(42vw, 52vh);
+    font-weight: 600;
+    letter-spacing: -0.06em;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(255, 255, 255, 0.08);
+  }
+  .nf[data-fallback='true'] .nf-poster {
+    opacity: 1;
+  }
+  .nf-copy {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    justify-items: center;
+    gap: 16px;
+  }
+  .nf-copy::before {
+    content: '';
+    position: absolute;
+    inset: -30% -20%;
+    z-index: -1;
+    background: radial-gradient(closest-side, rgba(0, 0, 0, 0.7), transparent);
+  }
+  .code {
+    margin: 0;
+    color: var(--subtle);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(2.4rem, 7vw, 5.5rem);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    text-wrap: balance;
+  }
+  .body {
+    margin: 0 0 12px;
+    max-width: 38ch;
+    color: var(--muted);
+  }
+</style>

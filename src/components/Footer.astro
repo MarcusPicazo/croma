@@ -7,66 +7,81 @@ interface Props {
   locale: Locale;
 }
 const { locale } = Astro.props;
-const dict = t(locale);
+const dict = t(locale).footer;
 const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer">
-  <p class="credits">
-    {dict.footer.createdBy}
-    <span class="author">{BRAND.author.name}</span>
-    <span class="sep" aria-hidden="true">·</span>
-    <a href={BRAND.links.linkedin} rel="me noopener" target="_blank">{dict.footer.linkedin}</a>
-    <span class="sep" aria-hidden="true">·</span>
-    <a href={BRAND.links.portfolio} rel="me noopener" target="_blank">{dict.footer.portfolio}</a>
-  </p>
-  <div class="end">
-    <InstallButton client:idle label={dict.footer.install} iosInstructions={dict.footer.iosInstall} />
-    <p class="copy">© {year} {BRAND.author.name}. {dict.footer.rights}</p>
+  <div class="container inner">
+    <p class="credit">
+      {dict.designedBy} <span class="roles">{dict.roles}</span>
+    </p>
+    <ul class="links" role="list">
+      <li><a href={BRAND.links.linkedin} rel="me noopener" target="_blank">{dict.linkedin}<span aria-hidden="true"> ↗</span></a></li>
+      <li><a href={BRAND.links.portfolio} rel="me noopener" target="_blank">{dict.portfolio}<span aria-hidden="true"> ↗</span></a></li>
+    </ul>
+    <div class="meta">
+      <p>© {year} {BRAND.author.name}. {dict.rights}</p>
+      <p>{dict.typeface}</p>
+      <InstallButton client:idle label={dict.install} iosInstructions={dict.iosInstall} />
+    </div>
   </div>
 </footer>
 
 <style>
   .site-footer {
+    padding: clamp(64px, 9vw, 120px) 0 calc(36px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--hairline);
+  }
+  .inner {
+    display: grid;
+    gap: 28px;
+  }
+  .credit {
+    margin: 0;
+    max-width: 28ch;
+    font-size: clamp(1.5rem, 3.2vw, 2.6rem);
+    font-weight: 500;
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+  }
+  .roles {
+    color: var(--muted);
+  }
+  .links {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px 32px;
-    padding: 28px var(--gutter) calc(28px + env(safe-area-inset-bottom));
-    border-top: 1px solid var(--hairline);
-    color: var(--muted);
-    font-size: 13px;
-  }
-  p {
+    gap: 8px 28px;
     margin: 0;
+    padding: 0;
+    list-style: none;
   }
-  .author {
+  .links a {
+    display: inline-block;
+    padding: 6px 0;
     color: var(--fg);
+    font-size: 15px;
     font-weight: 500;
-  }
-  .sep {
-    margin: 0 6px;
-    color: var(--subtle);
-  }
-  a {
-    color: var(--muted);
     text-decoration: underline;
-    text-decoration-color: transparent;
-    text-underline-offset: 3px;
-    transition: color 0.25s var(--ease-out), text-decoration-color 0.25s var(--ease-out);
+    text-decoration-color: rgba(255, 255, 255, 0.25);
+    text-underline-offset: 5px;
+    transition: text-decoration-color 0.25s var(--ease-out);
   }
-  a:hover {
-    color: var(--fg);
+  .links a:hover {
     text-decoration-color: currentColor;
   }
-  .end {
+  .meta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 12px 20px;
-  }
-  .copy {
+    gap: 10px 28px;
+    margin-top: clamp(24px, 4vw, 48px);
+    padding-top: 24px;
+    border-top: 1px solid var(--hairline);
     color: var(--subtle);
+    font-size: 13px;
+  }
+  .meta p {
+    margin: 0;
   }
 </style>

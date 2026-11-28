@@ -52,6 +52,7 @@ export function mountHero(canvas: HTMLCanvasElement, root: HTMLElement): () => v
   }
 
   function markInteraction(): void {
+    boot();
     lastInteraction = clock();
     if (!interacted) {
       interacted = true;
@@ -174,7 +175,9 @@ export function mountHero(canvas: HTMLCanvasElement, root: HTMLElement): () => v
           setState('fallback');
         },
       });
-      lastInteraction = engine.now();
+      // Without a prior interaction, start "breathing" almost immediately
+      // (the boot itself already waited out the idle delay).
+      lastInteraction = interacted ? engine.now() : engine.now() - tuning.idleDelay + 0.4;
       engine.start();
       if (import.meta.env.DEV) {
         (window as unknown as { __croma: unknown }).__croma = {
@@ -204,10 +207,26 @@ export function mountHero(canvas: HTMLCanvasElement, root: HTMLElement): () => v
 
   setState('loading');
   // Create the GL context off the critical path (keeps hydration snappy).
-  const ric = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 120));
-  const cancelRic = window.cancelIdleCallback ?? window.clearTimeout;
+  // The canvas is pure black until the first drop, so the GL context can be
+  // created off the critical path: on the first interaction, or shortly after
+  // load (well before the idle "breathing" starts).
   let destroyed = false;
-  const idleHandle = ric(() => !destroyed && applyMotionPreference(), { timeout: 600 });
+  let booted = false;
+  let bootTimer = 0;
+  const boot = () => {
+    if (booted || destroyed) return;
+    booted = true;
+    window.clearTimeout(bootTimer);
+    applyMotionPreference();
+  };
+  const scheduleBoot = () => {
+    bootTimer = window.setTimeout(() => {
+      if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(boot, { timeout: 1000 });
+      else boot();
+    }, tuning.idleDelay * 1000 - 500);
+  };
+  if (document.readyState === 'complete') scheduleBoot();
+  else window.addEventListener('load', scheduleBoot, { once: true });
 
   window.addEventListener('pointermove', onPointerMove, { passive: true });
   window.addEventListener('pointerdown', onPointerDown, { passive: true });
@@ -223,7 +242,8 @@ export function mountHero(canvas: HTMLCanvasElement, root: HTMLElement): () => v
 
   return () => {
     destroyed = true;
-    cancelRic(idleHandle);
+    window.clearTimeout(bootTimer);
+    window.removeEventListener('load', scheduleBoot);
     window.removeEventListener('pointermove', onPointerMove);
     window.removeEventListener('pointerdown', onPointerDown);
     window.removeEventListener('pointerup', onPointerEnd);

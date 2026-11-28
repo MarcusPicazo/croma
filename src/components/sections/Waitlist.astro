@@ -1,0 +1,363 @@
+---
+import { localePath, t, type Locale } from '../../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const all = t(locale);
+const dict = all.waitlist;
+const action = localePath(locale, '/thanks/');
+---
+
+<section class="section waitlist" id="waitlist" aria-labelledby="waitlist-title">
+  <div class="container narrow">
+    <p class="eyebrow" data-reveal>{dict.eyebrow}</p>
+    <h2 id="waitlist-title" class="title" data-reveal>{dict.title}</h2>
+    <p class="body" data-reveal>{dict.body}</p>
+
+    <div class="card" data-reveal data-waitlist data-state="idle">
+      <form
+        name="waitlist"
+        method="POST"
+        action={action}
+        data-netlify="true"
+        netlify-honeypot="bot-field"
+        novalidate
+        data-msg-invalid={dict.invalidEmail}
+      >
+        <input type="hidden" name="form-name" value="waitlist" />
+        <p class="hp" aria-hidden="true">
+          <label>{dict.honeypot} <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
+        </p>
+
+        <div class="field">
+          <label for="wl-email">{dict.email}</label>
+          <input
+            id="wl-email"
+            name="email"
+            type="email"
+            inputmode="email"
+            autocomplete="email"
+            autocapitalize="off"
+            spellcheck="false"
+            required
+            placeholder={dict.emailPlaceholder}
+            aria-describedby="wl-email-error wl-privacy"
+          />
+          <p id="wl-email-error" class="field-error" data-email-error hidden></p>
+        </div>
+
+        <fieldset class="choices">
+          <legend>{dict.language}</legend>
+          <div class="seg">
+            <label><input type="radio" name="language" value="en" checked={locale === 'en'} /><span>English</span></label>
+            <label><input type="radio" name="language" value="es" checked={locale === 'es'} /><span>Español</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="choices">
+          <legend>{dict.synesthesia}</legend>
+          <div class="seg">
+            <label><input type="radio" name="synesthesia" value="yes" /><span>{dict.synesthesiaOptions.yes}</span></label>
+            <label><input type="radio" name="synesthesia" value="no" /><span>{dict.synesthesiaOptions.no}</span></label>
+            <label><input type="radio" name="synesthesia" value="unsure" checked /><span>{dict.synesthesiaOptions.unsure}</span></label>
+          </div>
+        </fieldset>
+
+        <button class="cta submit" type="submit" data-submit>
+          <span class="label-idle">{dict.submit}</span>
+          <span class="label-busy" aria-hidden="true">{dict.sending}</span>
+        </button>
+        <p id="wl-privacy" class="privacy">{dict.privacy}</p>
+        <p class="form-error" role="alert" data-form-error hidden>{dict.error}</p>
+      </form>
+
+      <div class="success" data-success tabindex="-1" hidden>
+        <span class="success-ring" aria-hidden="true"></span>
+        <h3>{dict.successTitle}</h3>
+        <p>{dict.successBody}</p>
+      </div>
+      <p class="visually-hidden" role="status" aria-live="polite" data-live></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  document.querySelectorAll<HTMLElement>('[data-waitlist]').forEach((card) => {
+    const form = card.querySelector('form');
+    const email = card.querySelector<HTMLInputElement>('input[name="email"]');
+    const emailError = card.querySelector<HTMLElement>('[data-email-error]');
+    const formError = card.querySelector<HTMLElement>('[data-form-error]');
+    const success = card.querySelector<HTMLElement>('[data-success]');
+    const live = card.querySelector<HTMLElement>('[data-live]');
+    const submit = card.querySelector<HTMLButtonElement>('[data-submit]');
+    if (!form || !email || !emailError || !formError || !success || !live || !submit) return;
+
+    const setEmailError = (msg: string | null) => {
+      emailError.hidden = !msg;
+      emailError.textContent = msg ?? '';
+      email.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    };
+    email.addEventListener('input', () => {
+      if (email.getAttribute('aria-invalid') === 'true' && EMAIL.test(email.value.trim())) setEmailError(null);
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      formError.hidden = true;
+      if (!EMAIL.test(email.value.trim())) {
+        setEmailError(form.dataset.msgInvalid ?? '');
+        email.focus();
+        return;
+      }
+      setEmailError(null);
+      card.dataset.state = 'sending';
+      submit.disabled = true;
+      submit.setAttribute('aria-busy', 'true');
+      try {
+        const body = new URLSearchParams();
+        new FormData(form).forEach((v, k) => body.append(k, String(v)));
+        const res = await fetch('/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: body.toString(),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        card.dataset.state = 'success';
+        form.hidden = true;
+        success.hidden = false;
+        live.textContent = success.querySelector('h3')?.textContent ?? '';
+        success.focus();
+      } catch {
+        card.dataset.state = 'error';
+        formError.hidden = false;
+      } finally {
+        submit.disabled = false;
+        submit.removeAttribute('aria-busy');
+      }
+    });
+  });
+</script>
+
+<style>
+  .narrow {
+    max-width: 720px;
+    text-align: center;
+  }
+  .title {
+    margin: 20px 0 0;
+    font-size: clamp(2.4rem, 6vw, 5rem);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    text-wrap: balance;
+  }
+  .body {
+    margin: 20px auto 0;
+    max-width: 44ch;
+    color: var(--muted);
+    font-size: clamp(1rem, 1.3vw, 1.15rem);
+  }
+  .card {
+    position: relative;
+    margin: clamp(40px, 5vw, 64px) auto 0;
+    max-width: 560px;
+    padding: clamp(24px, 4vw, 40px);
+    border: 1px solid var(--hairline);
+    border-radius: 24px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.01));
+    text-align: left;
+  }
+  form {
+    display: grid;
+    gap: 24px;
+  }
+  .hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .field {
+    display: grid;
+    gap: 10px;
+  }
+  label[for],
+  legend {
+    color: var(--fg);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  input[type='email'] {
+    width: 100%;
+    height: 52px;
+    padding: 0 18px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 14px;
+    background: rgba(0, 0, 0, 0.6);
+    color: var(--fg);
+    font: inherit;
+    font-size: 16px; /* prevents iOS zoom */
+    transition:
+      border-color 0.25s var(--ease-out),
+      box-shadow 0.25s var(--ease-out);
+  }
+  input[type='email']::placeholder {
+    color: #6c6c72;
+  }
+  input[type='email']:hover {
+    border-color: rgba(255, 255, 255, 0.28);
+  }
+  input[type='email']:focus-visible {
+    outline: none;
+    border-color: var(--fg);
+    box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.12);
+  }
+  input[aria-invalid='true'] {
+    border-color: #ff6b7a;
+  }
+  .field-error,
+  .form-error {
+    margin: 0;
+    color: #ff8a96;
+    font-size: 14px;
+  }
+  .choices {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  legend {
+    margin-bottom: 10px;
+    padding: 0;
+  }
+  .seg {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .seg label {
+    position: relative;
+    cursor: pointer;
+  }
+  .seg input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  .seg span {
+    display: inline-flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 16px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 500;
+    transition:
+      color 0.2s var(--ease-out),
+      background-color 0.2s var(--ease-out),
+      border-color 0.2s var(--ease-out);
+  }
+  .seg label:hover span {
+    color: var(--fg);
+    border-color: rgba(255, 255, 255, 0.3);
+  }
+  .seg input:checked + span {
+    background: var(--fg);
+    border-color: var(--fg);
+    color: #000;
+  }
+  .seg input:focus-visible + span {
+    outline: 2px solid var(--fg);
+    outline-offset: 3px;
+  }
+  .submit {
+    position: relative;
+    justify-content: center;
+    width: 100%;
+    height: 52px;
+  }
+  .label-busy {
+    position: absolute;
+    opacity: 0;
+  }
+  [data-state='sending'] .label-idle {
+    opacity: 0;
+  }
+  [data-state='sending'] .label-busy {
+    opacity: 1;
+  }
+  .privacy {
+    margin: -8px 0 0;
+    color: var(--subtle);
+    font-size: 13px;
+    text-align: center;
+  }
+  .success {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    padding: 24px 0;
+    text-align: center;
+    outline: none;
+  }
+  .success h3 {
+    margin: 16px 0 0;
+    font-size: clamp(1.5rem, 2.6vw, 2rem);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+  }
+  .success p {
+    margin: 0;
+    max-width: 36ch;
+    color: var(--muted);
+  }
+  .success-ring {
+    position: relative;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: 1.5px solid #5fe08a;
+    box-shadow:
+      0 0 24px rgba(95, 224, 138, 0.45),
+      inset 0 0 18px rgba(95, 224, 138, 0.25);
+  }
+  .success-ring::before,
+  .success-ring::after {
+    content: '';
+    position: absolute;
+    inset: -1.5px;
+    border-radius: 50%;
+    border: 1px solid #5fe08a;
+    animation: ok-ripple 2.4s var(--ease-out) infinite;
+  }
+  .success-ring::after {
+    animation-delay: 1.2s;
+  }
+  @keyframes ok-ripple {
+    from {
+      transform: scale(1);
+      opacity: 0.8;
+    }
+    to {
+      transform: scale(2.6);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .success-ring::before,
+    .success-ring::after {
+      animation: none;
+      opacity: 0;
+    }
+  }
+</style>

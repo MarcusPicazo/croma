@@ -8,9 +8,11 @@
  *
  * Requires Node ≥ 22.18 (native TypeScript type stripping for the config imports).
  */
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
+import opentype from 'opentype.js';
 import { BRAND } from '../src/config/brand.ts';
 import { NOTE_COLORS, NOTE_NAMES } from '../src/config/synesthesia-map.ts';
 
@@ -84,11 +86,56 @@ async function icon(file, px, opts = {}) {
   await img.resize(px, px, { kernel: 'lanczos3' }).png({ compressionLevel: 9, palette: true, quality: 92, dither: 0.6 }).toFile(OUT + file);
 }
 
-async function og() {
+const geistDir = fileURLToPath(new URL('../node_modules/geist/dist/fonts/geist-sans/', import.meta.url));
+const fontPath = (w) => join(geistDir, `Geist-${w}.ttf`);
+const fonts = {
+  medium: opentype.parse((await readFile(fontPath('Medium'))).buffer),
+  regular: opentype.parse((await readFile(fontPath('Regular'))).buffer),
+};
+
+/** Text → SVG path data, with tracking (em) and kerning. */
+function textPath(font, text, x, y, size, tracking = 0) {
+  const scale = size / font.unitsPerEm;
+  const glyphs = font.stringToGlyphs(text);
+  let pen = x;
+  let d = '';
+  glyphs.forEach((g, i) => {
+    d += g.getPath(pen, y, size).toPathData(2);
+    const next = glyphs[i + 1];
+    const kern = next ? font.getKerningValue(g, next) : 0;
+    pen += (g.advanceWidth + kern) * scale + tracking * size;
+  });
+  return { d, width: pen - x };
+}
+
+/** Open Graph image: rings of light on black + brand name + tagline. */
+async function og(locale, file) {
   const W = 1200;
   const H = 630;
-  const img = render(W, H, { size: H * 1.25, cx: W / 2, cy: H / 2 });
-  await img.png({ compressionLevel: 9, palette: true, quality: 92, dither: 0.6 }).toFile(OUT + 'og.png');
+  const rings = await render(W, H, { size: 780, cx: W * 0.74, cy: H * 0.5 }).png().toBuffer();
+  const name = textPath(fonts.medium, BRAND.name, 88, 318, 132, -0.045);
+  const tagline = textPath(fonts.medium, BRAND.tagline[locale], 92, 392, 46, -0.03);
+  const by =
+    locale === 'es'
+      ? `Una experiencia de sinestesia de ${BRAND.author.name}`
+      : `A synesthesia experience by ${BRAND.author.name}`;
+  const credit = textPath(fonts.regular, by, 92, 540, 24, -0.005);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
+    <defs>
+      <radialGradient id="v" cx="0.22" cy="0.5" r="0.55">
+        <stop offset="0" stop-color="#000" stop-opacity="0.75"/>
+        <stop offset="1" stop-color="#000" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <rect width="${W}" height="${H}" fill="url(#v)"/>
+    <path d="${name.d}" fill="${BRAND.colors.foreground}"/>
+    <path d="${tagline.d}" fill="${BRAND.colors.muted}"/>
+    <path d="${credit.d}" fill="${BRAND.colors.subtle}"/>
+  </svg>`;
+  await sharp(rings)
+    .composite([{ input: Buffer.from(svg), top: 0, left: 0 }])
+    .png({ compressionLevel: 9, palette: true, quality: 94, dither: 0.6 })
+    .toFile(OUT + file);
 }
 
 await mkdir(OUT, { recursive: true });
@@ -99,6 +146,7 @@ await Promise.all([
   icon('icon-maskable-512.png', 512, { scale: 0.78 }),
   icon('apple-touch-icon.png', 180, { scale: 0.92 }),
   icon('favicon-32.png', 32, { scale: 1.2 }),
-  og(),
+  og('en', 'og.png'),
+  og('es', 'og-es.png'),
 ]);
 console.log('✓ icons generated in public/icons/');

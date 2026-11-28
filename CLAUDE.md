@@ -26,6 +26,9 @@ Aesthetic: pure black (`#000`), Apple-like minimalism, light as the only ornamen
 | Hosting | **Netlify** (`netlify.toml`). |
 | Package manager | **npm**. Node ≥ 22.18 (native TS type stripping is used by `scripts/generate-icons.mjs`). |
 | Font | **Geist** variable, self-hosted in `public/fonts/` (OFL). |
+| Motion | **GSAP + ScrollTrigger + Lenis**, lazy-loaded (`src/scripts/motion.ts`), off with reduced motion. |
+| Forms | **Netlify Forms** (no backend). |
+| SEO | `@astrojs/sitemap` (i18n), `robots.txt` endpoint, JSON-LD (WebSite + Person), per-locale OG images. |
 
 ## Structure
 
@@ -39,26 +42,35 @@ src/
   engine/               ← UI-independent engine (no DOM except its canvas).
     ChromaEngine.ts     ← WebGL2 renderer. API: new ChromaEngine(canvas, opts), emit(), start(),
                           stop(), resize(), destroy(), setTuning(partial), now(), liveDrops.
-    shaders.ts          ← GLSL ES 3.00 (fullscreen triangle + ripple fragment shader).
-    color.ts            ← note/octave/timbre → linear RGB (allocation-free).
-    music.ts            ← pentatonic scale, x → note, note → frequency.
-    audio/Voice.ts      ← Synth (8-voice pool) + Voice (sine + light bell FM, ADSR, LPF,
-                          generated-IR convolver reverb, limiter).
-    index.ts            ← public exports.
+    shaders.ts · color.ts · music.ts · audio/Voice.ts · index.ts
   components/
-    Hero.astro          ← hero markup + styles + static poster.
-    HeroCanvas.tsx      ← React island (client:load), thin wrapper.
-    hero/hero-controller.ts ← pointer → brush (lerp) → drops, idle breathing, sound.
-    Header.astro, Footer.astro, Home.astro
-    SoundToggle.tsx     ← island (client:idle), aria-pressed.
-    InstallButton.tsx   ← island (client:idle), beforeinstallprompt / iOS instructions.
-  lib/sound-store.ts    ← global sound on/off store shared between islands.
+    Header.astro        ← fixed header: logo, section links, EN/ES, sound toggle.
+    Hero.astro + HeroCanvas.tsx (client:load) + hero/hero-controller.ts
+    sections/
+      Synesthesia.astro ← "What is synesthesia?" word-by-word reveal; [word|NOTE] keywords.
+      Story.astro       ← "This is how I see it" (#about) + NoteKeyboard island.
+      HowItWorks.astro  ← pinned 3-step Sound → Frequency → Color (canvas 2D wave).
+      Teaser.astro      ← "Coming soon" (#experience): mockup driven by a ChromaEngine melody.
+      Waitlist.astro    ← Netlify Forms (email, language, synesthesia y/n/unsure, honeypot).
+    NoteKeyboard.tsx    ← 12-key color keyboard (client:visible): engine ripple + synth note.
+    SoundToggle.tsx · InstallButton.tsx · Footer.astro · Home.astro · ThanksPage.astro
+  lib/
+    sound-store.ts      ← global sound on/off shared between islands.
+    lazy-engine.ts      ← mountLazyEngine(): creates a ChromaEngine only near the viewport.
+    rich-text.ts        ← parses "[word|NOTE]" → colored words.
+  scripts/
+    motion.ts           ← Lenis + GSAP/ScrollTrigger (lazy), reveals ([data-reveal]),
+                          word scrub ([data-words]), smooth anchors; onMotionReady(cb).
+    how-it-works.ts · teaser.ts · not-found.ts
   i18n/                 ← en.ts, es.ts (typed by types.ts), index.ts helpers.
-  layouts/Base.astro    ← <head>, SEO, hreflang, OG, SW registration.
-  pages/index.astro (EN, "/")   pages/es/index.astro (ES, "/es/")
-  styles/global.css     ← tokens, fonts, base, island styles.
-scripts/generate-icons.mjs ← renders PWA icons + OG image procedurally (runs in predev/build).
-public/                 ← fonts, favicon.svg, robots.txt. public/icons/ is generated (gitignored).
+  layouts/Base.astro    ← <head>, SEO, hreflang, OG, JSON-LD, SW registration.
+  pages/  index (EN "/") · es/index ("/es/") · thanks + es/thanks (form no-JS fallback,
+          noindex) · 404 (engine draws a subtle "404"; ES copy on /es/* paths) · robots.txt.ts
+  styles/global.css     ← tokens, fonts, layout primitives (.container/.section/.eyebrow/.cta),
+                          island styles.
+scripts/generate-icons.mjs ← PWA icons + OG images (og.png EN, og-es.png ES, with text via
+                          opentype.js + Geist TTF from the `geist` devDependency).
+public/                 ← fonts, favicon.svg. public/icons/ is generated (gitignored).
 netlify.toml            ← build, security headers (CSP…), cache headers.
 ```
 
@@ -82,6 +94,15 @@ netlify.toml            ← build, security headers (CSP…), cache headers.
 
 Dev console: `window.__croma.setTuning({ exposure: 2 })` (dev only).
 
+### Performance strategy (Lighthouse 100 on mobile)
+
+Nothing below the fold costs anything at load:
+- Hero GL context: created on first interaction or when the idle breathing is due (~4 s).
+- Section engines (`mountLazyEngine`): only when within 200 px of the viewport; paused off-screen.
+- GSAP/ScrollTrigger/Lenis: dynamic import on first scroll/wheel/touch/key (or 3.5 s after load).
+  Content is never hidden before GSAP runs (no CSS pre-hiding) ⇒ no-JS / slow-JS safe.
+- Reveals use color, not opacity, where text must keep AA contrast (word scrub).
+
 ## Conventions
 
 - **No hard-coded brand or copy.** Brand → `brand.ts`. Copy → `i18n/en.ts` + `i18n/es.ts`
@@ -92,6 +113,9 @@ Dev console: `window.__croma.setTuning({ exposure: 2 })` (dev only).
 - React only for interactive islands; prefer `client:idle`/`client:visible` unless it must be
   interactive immediately.
 - CSS: component-scoped `<style>` in `.astro`; island styles in `global.css`. Tokens in `:root`.
+- Rich text keywords in copy: `[word|NOTE]` → tinted with that note's color.
+- New sections: `<section class="section" id aria-labelledby>`, inner `.container`,
+  `data-reveal` on blocks to fade in. Placeholders start with `[Placeholder` (rendered dashed).
 - Commits: conventional commits (`feat:`, `fix:`, `perf:`, `docs:`, `chore:`…).
 
 ## Quality rules (definition of done)
@@ -118,16 +142,22 @@ npm run preview   # serve dist/ (service worker active here, not in dev)
 1. **Base + hero + PWA** — ✅ done (session 1).
    Astro + TS, ChromaEngine (WebGL2), Voice synth, hero, header/footer, i18n EN/ES,
    PWA (manifest, generated icons, SW), Netlify config.
-2. **Marcus's real colors** — ⏳ next. Replace `synesthesia-map.ts` (notes, octave curve,
-   timbres) with Marcus's actual perception; re-tune `HERO_TUNING` against them.
-3. **Full landing** — story of chromesthesia, Marcus's bio, how it works, CTA to /experience.
+2. **Marcus's real colors** — ⏳ pending (needs Marcus). Replace `synesthesia-map.ts` (notes,
+   octave curve, timbres) with Marcus's actual perception; re-tune `HERO_TUNING` against them.
+3. **Full landing** — ✅ done (session 2), copy placeholders pending (see below).
+   Synesthesia, Story + keyboard, pinned How-it-works, Teaser, Waitlist (Netlify Forms),
+   footer, 404, sitemap/robots/JSON-LD/OG. Lighthouse 100/100/100/100 mobile + desktop
+   (local CLI, `/` and `/es/`).
 4. **Platform `/experience`** — mic / file / MIDI input → pitch + timbre analysis → ChromaEngine.
 5. **360° Spaces `/spaces`** — immersive scenes (three.js allowed here only).
 6. **Polish & awards submission** — perf/a11y audits, OG/press kit, case-study video, submissions.
 
 ### Open items / notes
 
-- `BRAND.siteUrl` is a placeholder (`https://croma.netlify.app`) — set the real domain.
-- OG image is the procedural ring mark without text; a designed one comes in phase 3/6.
-- Lighthouse mobile in the cloud sandbox scores ~91 because WebGL runs on SwiftShader
-  (CPU) under 4× throttling; verify on real devices.
+- `BRAND.siteUrl` is a placeholder (`https://croma.netlify.app`) — set the real domain
+  (canonical, hreflang, sitemap, robots and OG URLs all derive from it).
+- Copy Marcus must write: `story.paragraphs` (3 placeholders) in `i18n/en.ts` + `es.ts`.
+- Fact to verify with a source: `synesthesia.notes[1]` (TODO in both dictionaries).
+- Netlify Forms: after the first deploy, enable form detection in the Netlify UI
+  (Forms → Enable) and set up email notifications for the `waitlist` form.
+- Waitlist submit only works on Netlify (locally it shows the error state — expected).

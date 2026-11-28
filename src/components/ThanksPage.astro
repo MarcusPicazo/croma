@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from './Header.astro';
+import Footer from './Footer.astro';
+import { localePath, t, type Locale } from '../i18n';
+import { BRAND } from '../config/brand';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const dict = t(locale).thanks;
+---
+
+<Base locale={locale} title={`${dict.title} — ${BRAND.name}`} path="/thanks/" noindex>
+  <Header locale={locale} path="/thanks/" showNav={false} />
+  <main id="main" tabindex="-1" class="thanks">
+    <span class="ring" aria-hidden="true"></span>
+    <h1>{dict.title}</h1>
+    <p>{dict.body}</p>
+    <a class="cta" href={localePath(locale)}>{dict.back}</a>
+  </main>
+  <Footer locale={locale} />
+</Base>
+
+<style>
+  .thanks {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 18px;
+    min-height: 100svh;
+    padding: var(--header-h) var(--gutter);
+    text-align: center;
+  }
+  .thanks:focus {
+    outline: none;
+  }
+  h1 {
+    margin: 12px 0 0;
+    font-size: clamp(2.4rem, 6vw, 4.5rem);
+    font-weight: 500;
+    letter-spacing: -0.05em;
+    line-height: 1;
+  }
+  p {
+    margin: 0 0 12px;
+    color: var(--muted);
+  }
+  .ring {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: 1.5px solid #5fe08a;
+    box-shadow: 0 0 24px rgba(95, 224, 138, 0.45);
+  }
+</style>

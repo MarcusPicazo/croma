@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
+import sitemap from '@astrojs/sitemap';
 import AstroPWA from '@vite-pwa/astro';
 import { BRAND } from './src/config/brand.ts';
 
@@ -20,6 +21,10 @@ export default defineConfig({
   },
   integrations: [
     react(),
+    sitemap({
+      i18n: { defaultLocale: 'en', locales: { en: 'en', es: 'es' } },
+      filter: (page) => !/\/(thanks|404)\/?$/.test(new URL(page).pathname),
+    }),
     AstroPWA({
       registerType: 'autoUpdate',
       injectRegister: false,
@@ -48,7 +53,7 @@ export default defineConfig({
         // Precache the app shell: JS (engine included), CSS, fonts, icons.
         // HTML is NOT precached — it's served network-first (below).
         globPatterns: ['**/*.{js,css,woff2,svg,png,ico}'],
-        globIgnores: ['**/og.png', '**/*.{mp4,webm,mov,m4v,ogv}'],
+        globIgnores: ['**/og*.png', '**/*.{mp4,webm,mov,m4v,ogv}'],
         maximumFileSizeToCacheInBytes: 2 * 1024 * 1024,
         navigateFallback: null,
         cleanupOutdatedCaches: true,

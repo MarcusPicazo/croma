@@ -7,15 +7,45 @@ interface Props {
   locale: Locale;
   title?: string;
   description?: string;
+  /** Path without locale prefix, for hreflang alternates (default: home). */
+  path?: string;
+  /** Exclude from search engines (thank-you page, 404…). */
+  noindex?: boolean;
+  /** Emit hreflang alternates (off for pages without a translation). */
+  alternates?: boolean;
 }
 
-const { locale } = Astro.props;
+const { locale, path = '/', noindex = false, alternates = true } = Astro.props;
 const dict = t(locale);
 const title = Astro.props.title ?? dict.meta.title;
 const description = Astro.props.description ?? dict.meta.description;
 const site = Astro.site ?? new URL(BRAND.siteUrl);
 const canonical = new URL(Astro.url.pathname, site).href;
-const ogImage = new URL('/icons/og.png', site).href;
+const ogImage = new URL(locale === 'es' ? '/icons/og-es.png' : '/icons/og.png', site).href;
+const home = new URL(localePath(locale), site).href;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${new URL('/', site).href}#website`,
+      url: home,
+      name: BRAND.name,
+      description: dict.meta.description,
+      inLanguage: LOCALES,
+      author: { '@id': `${new URL('/', site).href}#marcus` },
+    },
+    {
+      '@type': 'Person',
+      '@id': `${new URL('/', site).href}#marcus`,
+      name: BRAND.author.name,
+      url: BRAND.links.portfolio,
+      jobTitle: BRAND.author.role[locale],
+      sameAs: [BRAND.links.linkedin, BRAND.links.portfolio],
+    },
+  ],
+};
 ---
 
 <!doctype html>
@@ -29,13 +59,14 @@ const ogImage = new URL('/icons/og.png', site).href;
     <meta name="author" content={BRAND.author.name} />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content={BRAND.colors.theme} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
     <link rel="canonical" href={canonical} />
     {
-      LOCALES.map((l) => (
-        <link rel="alternate" hreflang={l} href={new URL(localePath(l), site).href} />
-      ))
+      alternates &&
+        LOCALES.map((l) => <link rel="alternate" hreflang={l} href={new URL(localePath(l, path), site).href} />)
     }
-    <link rel="alternate" hreflang="x-default" href={new URL('/', site).href} />
+    {alternates && <link rel="alternate" hreflang="x-default" href={new URL(localePath('en', path), site).href} />}
+    <link rel="sitemap" href="/sitemap-index.xml" />
 
     <link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
 
@@ -61,6 +92,8 @@ const ogImage = new URL('/icons/og.png', site).href;
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
+    <meta property="og:image:alt" content={`${BRAND.name} — ${BRAND.tagline[locale]}`} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
   <body>
     <a class="skip-link" href="#main">{dict.a11y.skipToContent}</a>
