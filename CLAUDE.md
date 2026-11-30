@@ -123,7 +123,7 @@ docs/AUDIT.md           ← final audit report (Lighthouse, perf, a11y, compatib
 scripts/audit/          ← lighthouse.mjs · a11y.mjs (axe + keyboard walk) · perf.mjs (fps, long
                           tasks, bundles) · seo.mjs (meta/OG/hreflang/sitemap/manifest/press counts).
 scripts/press/          ← capture-kit.mjs (virtual clock) · screenshots.mjs (press + manifest
-                          shots → public/press/screens/, committed) · record-video.mjs (≈75 s 1080p
+                          shots → public/press/screens/, committed) · record-video.mjs (≈65 s 1080p
                           video + re-synthesized soundtrack → press-output/, gitignored).
 scripts/generate-icons.mjs ← PWA icons, OG images (home, per route, per scene), Spaces posters and
                           press brand assets (public/press/brand/), text via opentype.js + Geist TTF.
@@ -256,7 +256,7 @@ npm run audit:perf                        # fps/long tasks per experience + bund
 HEADED=1 npm run audit:perf               # same with your real GPU (headed window)
 npm run audit:seo                         # no server needed: meta/OG/hreflang/sitemap/manifest
 npm run press:screenshots                 # regenerate public/press/screens/*
-npm run press:video                       # ≈75 s 1080p video → press-output/ (needs ffmpeg)
+npm run press:video                       # ≈65 s 1080p video → press-output/ (needs ffmpeg)
 ```
 
 Capture scripts run pages on a **virtual clock** (`page.clock`, paused) and step frames

@@ -1,5 +1,5 @@
 /**
- * Submission / social video (≈75 s, 1920×1080, 30 fps, H.264 + AAC):
+ * Submission / social video (≈65 s, 1920×1080, 30 fps, H.264 + AAC):
  * hero ripples → landing scroll → platform (playing) → Synesthetic Spaces → end card.
  *
  *   npm run build && npm run preview          # terminal 1

@@ -44,7 +44,7 @@ by Marcus.
 | Launch date | **TODO** (must fall inside each competition's eligibility window) |
 | Languages | English, Spanish |
 | Platforms | Web (desktop, mobile, tablet), installable PWA; WebXR headsets for Spaces |
-| Video | `press-output/croma-<date>-1080p.mp4` (≈75 s, 1080p30, H.264/AAC) — upload to Vimeo/YouTube (unlisted) and paste the link |
+| Video | `press-output/croma-<date>-1080p.mp4` (≈65 s, 1080p30, H.264/AAC) — upload to Vimeo/YouTube (unlisted) and paste the link |
 | Screenshots | `public/press/screens/01…06.jpg` (2880 × 1620) |
 | Press kit | `https://TODO-domain/press/` |
 | Case study | `https://TODO-domain/about-project/` |
@@ -176,7 +176,7 @@ Suggested pitch (≈60 words):
 | Asset | Where | Notes |
 | --- | --- | --- |
 | Screenshots 2880×1620 | `public/press/screens/01…06.jpg` | Regenerate after real colors: `npm run press:screenshots` |
-| Video ≈75 s 1080p | `press-output/` (gitignored) | `npm run press:video` (needs ffmpeg); upload unlisted |
+| Video ≈65 s 1080p | `press-output/` (gitignored) | `npm run press:video` (needs ffmpeg); upload unlisted |
 | Logos SVG/PNG | `/press/brand/*` (generated at build) | Light/dark wordmark, mark, lockups |
 | OG images | `/icons/og-*.png` | Per route and per scene, generated at build |
 | Thumbnail (some forms ask 1600×1200 or similar) | **TODO** | Crop from `01-hero.jpg` to the requested size |
