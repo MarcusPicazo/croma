@@ -1,0 +1,78 @@
+{
+  "meta": {
+    "title": { "en": "Metro: the train arrives", "es": "Metro: llega el tren" },
+    "location": { "en": "Mexico City Metro", "es": "Metro de la Ciudad de México" },
+    "description": {
+      "en": "Stand on the platform as the train rushes in: brakes, doors, voices and a busker, each in the color Marcus sees.",
+      "es": "Párate en el andén mientras entra el tren: frenos, puertas, voces y un músico, cada uno del color que ve Marcus."
+    },
+    "credits": {
+      "en": "Placeholder scene generated in your browser. Recording by Marcus Escalona — coming soon.",
+      "es": "Escena provisional generada en tu navegador. Grabación de Marcus Escalona — próximamente."
+    },
+    "duration": 36,
+    "order": 1,
+    "video": { "2k": null, "4k": null, "audio": "stereo" },
+    "placeholder": "metro-procedural",
+    "poster": "/icons/space-metro-cdmx.jpg",
+    "initialView": { "yaw": 0, "pitch": 0 }
+  },
+  "events": [
+    {
+      "id": "footsteps-1",
+      "start": 1,
+      "end": 7,
+      "type": "footsteps",
+      "direction": { "yaw": 70, "pitch": -25 },
+      "intensity": 0.5,
+      "label": { "en": "Footsteps on the platform", "es": "Pasos en el andén" }
+    },
+    {
+      "id": "voices-1",
+      "start": 2.5,
+      "end": 9.5,
+      "type": "voice",
+      "direction": { "yaw": -35, "pitch": -2 },
+      "intensity": 0.55,
+      "label": { "en": "Two people talking", "es": "Dos personas conversan" }
+    },
+    {
+      "id": "arrival-1",
+      "start": 8,
+      "end": 20,
+      "type": "train-arrival",
+      "direction": { "yaw": -80, "pitch": -5 },
+      "intensity": 1
+    },
+    {
+      "id": "brakes-1",
+      "start": 15,
+      "end": 21,
+      "type": "train-brakes",
+      "direction": { "yaw": -20, "pitch": -8 },
+      "intensity": 0.8
+    },
+    {
+      "id": "chime-1",
+      "start": 22,
+      "end": 24.5,
+      "type": "door-chime",
+      "direction": { "yaw": 10, "pitch": 2 },
+      "note": "E",
+      "octave": 5,
+      "intensity": 0.7,
+      "shape": "rings"
+    },
+    {
+      "id": "busker-1",
+      "start": 25,
+      "end": 34,
+      "type": "music",
+      "direction": { "yaw": 150, "pitch": 0 },
+      "note": "A",
+      "octave": 3,
+      "intensity": 0.65,
+      "label": { "en": "A busker's guitar", "es": "La guitarra de un músico" }
+    }
+  ]
+}

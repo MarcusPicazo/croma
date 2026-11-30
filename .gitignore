@@ -21,3 +21,6 @@ npm-debug.log*
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Local 360 test/preview videos (never committed — videos live on a CDN)
+public/spaces-media/

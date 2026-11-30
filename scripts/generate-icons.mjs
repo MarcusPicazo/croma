@@ -8,13 +8,14 @@
  *
  * Requires Node ≥ 22.18 (native TypeScript type stripping for the config imports).
  */
-import { mkdir, readFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import opentype from 'opentype.js';
 import { BRAND } from '../src/config/brand.ts';
 import { NOTE_COLORS, NOTE_NAMES } from '../src/config/synesthesia-map.ts';
+import { SOUND_COLORS } from '../src/config/sound-colors.ts';
 
 const OUT = fileURLToPath(new URL('../public/icons/', import.meta.url));
 
@@ -138,6 +139,61 @@ async function og(locale, file) {
     .toFile(OUT + file);
 }
 
+/**
+ * Posters for Synesthetic Spaces whose `meta.poster` is a generated path
+ * (/icons/space-<slug>.jpg): a dark 2:1 equirectangular frame with glowing
+ * rings at each event's real position (yaw → u, pitch → v) in its color.
+ */
+async function spacePosters() {
+  const dir = fileURLToPath(new URL('../src/content/spaces/', import.meta.url));
+  const files = (await readdir(dir)).filter((f) => f.endsWith('.json'));
+  await Promise.all(
+    files.map(async (f) => {
+      const scene = JSON.parse(await readFile(join(dir, f), 'utf8'));
+      const poster = scene.meta?.poster ?? '';
+      if (!poster.startsWith('/icons/space-')) return;
+      const W = 1600;
+      const H = 800;
+      const rings = scene.events
+        .map((e, i) => {
+          const color = e.color ?? (e.note ? NOTE_COLORS[e.note] : SOUND_COLORS[e.type].color);
+          const x = (0.5 + e.direction.yaw / 360) * W;
+          const y = (0.5 - e.direction.pitch / 180) * H;
+          const r = 34 + 46 * e.intensity;
+          return [0, 1, 2]
+            .map(
+              (k) =>
+                `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r + k * 22).toFixed(1)}" fill="none" stroke="${color}" stroke-width="${(3 - k * 0.8).toFixed(1)}" opacity="${(0.95 - k * 0.28).toFixed(2)}" filter="url(#g)"/>`,
+            )
+            .concat(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r * 1.6).toFixed(1)}" fill="url(#c${i})"/>`)
+            .join('');
+        })
+        .join('');
+      const cores = scene.events
+        .map((e, i) => {
+          const color = e.color ?? (e.note ? NOTE_COLORS[e.note] : SOUND_COLORS[e.type].color);
+          return `<radialGradient id="c${i}"><stop offset="0" stop-color="${color}" stop-opacity="0.35"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient>`;
+        })
+        .join('');
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
+        <defs>
+          <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#04050a"/><stop offset="0.5" stop-color="#0b0d15"/><stop offset="1" stop-color="#030303"/>
+          </linearGradient>
+          <filter id="g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
+          ${cores}
+        </defs>
+        <rect width="${W}" height="${H}" fill="url(#bg)"/>
+        <rect x="${W * 0.3}" y="${H * 0.545}" width="${W * 0.4}" height="3" fill="#ffd23f" opacity="0.35"/>
+        <rect x="0" y="${H * 0.64}" width="${W}" height="1" fill="#ffffff" opacity="0.06"/>
+        ${rings}
+      </svg>`;
+      const out = join(OUT, poster.replace('/icons/', ''));
+      await sharp(Buffer.from(svg)).jpeg({ quality: 82, mozjpeg: true }).toFile(out);
+    }),
+  );
+}
+
 await mkdir(OUT, { recursive: true });
 await Promise.all([
   icon('icon-192.png', 192),
@@ -148,5 +204,6 @@ await Promise.all([
   icon('favicon-32.png', 32, { scale: 1.2 }),
   og('en', 'og.png'),
   og('es', 'og-es.png'),
+  spacePosters(),
 ]);
 console.log('✓ icons generated in public/icons/');

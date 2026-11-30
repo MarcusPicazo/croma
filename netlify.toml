@@ -7,6 +7,11 @@
   NPM_FLAGS = "--no-audit --no-fund"
 
 # ───────────── Security (all routes) ─────────────
+# Synesthetic Spaces videos stream from a CDN: when you set real video URLs in
+# src/content/spaces/*.json, add that host to media-src (and img-src if the
+# poster lives there too), e.g.  media-src 'self' blob: https://videos.example.com
+# The CDN must also send CORS headers (Access-Control-Allow-Origin) — WebGL
+# needs them to use the video as a texture. See docs/SPACES.md.
 [[headers]]
   for = "/*"
   [headers.values]
@@ -15,7 +20,7 @@
     X-Content-Type-Options = "nosniff"
     X-Frame-Options = "DENY"
     Referrer-Policy = "strict-origin-when-cross-origin"
-    Permissions-Policy = "camera=(), geolocation=(), payment=(), usb=(), interest-cohort=(), microphone=(self), midi=(self)"
+    Permissions-Policy = "camera=(), geolocation=(), payment=(), usb=(), interest-cohort=(), microphone=(self), midi=(self), gyroscope=(self), accelerometer=(self), magnetometer=(self), xr-spatial-tracking=(self)"
     Cross-Origin-Opener-Policy = "same-origin"
 
 # ───────────── Caching ─────────────

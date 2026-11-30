@@ -98,6 +98,8 @@ export interface Dictionary {
 
   experience: ExperienceDict;
 
+  spacesPage: SpacesDict;
+
   notFound: { title: string; body: string; back: string };
 
   footer: {
@@ -178,5 +180,47 @@ export interface ExperienceDict {
     notSaved: string;
     fingerprintTitle: string;
     fingerprintFooter: string;
+  };
+}
+
+/** Copy for /spaces (gallery + player). */
+export interface SpacesDict {
+  metaTitle: string;
+  metaDescription: string;
+  gallery: { eyebrow: string; title: string; body: string; enter: string; preview: string; minutes: string };
+  pre: {
+    headphones: string;
+    headphonesBody: string;
+    controlsTitle: string;
+    controls: string[];
+    noticeTitle: string;
+    notice: string;
+    reducedMotion: string;
+    enter: string;
+    captions: string;
+    back: string;
+  };
+  player: {
+    loading: string;
+    error: string;
+    play: string;
+    pause: string;
+    progress: string;
+    synesthesia: string;
+    solo: string;
+    captions: string;
+    motion: string;
+    vr: string;
+    fullscreen: string;
+    exitFullscreen: string;
+    lowPower: string;
+    preview: string;
+    back: string;
+  };
+  /** Caption template and words (live captions + WebVTT). */
+  caption: {
+    template: string;
+    noteColor: string;
+    where: { ahead: string; right: string; left: string; behind: string; above: string; below: string };
   };
 }

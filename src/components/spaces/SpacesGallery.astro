@@ -1,0 +1,65 @@
+---
+import '../../styles/spaces.css';
+import Base from '../../layouts/Base.astro';
+import Header from '../Header.astro';
+import Footer from '../Footer.astro';
+import { localePath, t, type Locale } from '../../i18n';
+import { getScenes } from '../../spaces/scenes';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const dict = t(locale).spacesPage;
+const scenes = await getScenes();
+---
+
+<Base locale={locale} title={dict.metaTitle} description={dict.metaDescription} path="/spaces/">
+  <Header locale={locale} path="/spaces/" showNav={false} />
+  <main id="main" tabindex="-1" class="spg">
+    <div class="container">
+      <header class="spg-head">
+        <p class="eyebrow">{dict.gallery.eyebrow}</p>
+        <h1 class="spg-title">{dict.gallery.title}</h1>
+        <p class="spg-body">{dict.gallery.body}</p>
+      </header>
+      <ul class="spg-grid" role="list">
+        {
+          scenes.map((s, i) => {
+            const isPreview = !s.meta.video['2k'] && !s.meta.video['4k'];
+            const href = localePath(locale, `/spaces/${s.slug}/`);
+            return (
+              <li class="spg-card">
+                <a class="spg-link" href={href} aria-describedby={`spg-desc-${s.slug}`}>
+                  <span class="spg-media">
+                    <img
+                      src={s.meta.poster}
+                      alt=""
+                      width="2048"
+                      height="1024"
+                      loading={i === 0 ? 'eager' : 'lazy'}
+                      fetchpriority={i === 0 ? 'high' : 'auto'}
+                      decoding="async"
+                    />
+                    {isPreview && <span class="sp-badge spg-badge">{dict.gallery.preview}</span>}
+                  </span>
+                  <span class="spg-info">
+                    <span class="spg-location">{s.meta.location[locale]}</span>
+                    <span class="spg-name">{s.meta.title[locale]}</span>
+                  </span>
+                  <span class="spg-enter" aria-hidden="true">
+                    {dict.gallery.enter} →
+                  </span>
+                </a>
+                <p id={`spg-desc-${s.slug}`} class="spg-desc">
+                  {s.meta.description[locale]}
+                </p>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </div>
+  </main>
+  <Footer locale={locale} />
+</Base>

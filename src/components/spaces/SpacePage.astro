@@ -1,0 +1,41 @@
+---
+import '../../styles/experience.css';
+import '../../styles/spaces.css';
+import Base from '../../layouts/Base.astro';
+import Header from '../Header.astro';
+import SpaceView from './SpaceView.tsx';
+import { BRAND } from '../../config/brand';
+import { localePath, t, type Locale } from '../../i18n';
+import { captionFile } from '../../spaces/scenes';
+import type { SpaceScene } from '../../spaces/types';
+
+interface Props {
+  locale: Locale;
+  scene: SpaceScene;
+}
+const { locale, scene } = Astro.props;
+const all = t(locale);
+const dict = all.spacesPage;
+const noteNames = all.story.keyboard.noteNames;
+const path = `/spaces/${scene.slug}/`;
+---
+
+<Base
+  locale={locale}
+  title={`${scene.meta.title[locale]} — ${BRAND.name}`}
+  description={scene.meta.description[locale]}
+  path={path}
+>
+  <Header locale={locale} path={path} showNav={false} />
+  <main id="main" tabindex="-1" class="sp-main">
+    <SpaceView
+      client:load
+      scene={scene}
+      lang={locale}
+      dict={dict}
+      noteNames={noteNames}
+      galleryHref={localePath(locale, '/spaces/')}
+      captionFiles={{ en: captionFile(scene.slug, 'en'), es: captionFile(scene.slug, 'es') }}
+    />
+  </main>
+</Base>

@@ -1,0 +1,13 @@
+---
+import SpacePage from '../../components/spaces/SpacePage.astro';
+import { getScenes } from '../../spaces/scenes';
+import type { SpaceScene } from '../../spaces/types';
+
+export async function getStaticPaths() {
+  const scenes = await getScenes();
+  return scenes.map((scene) => ({ params: { scene: scene.slug }, props: { scene } }));
+}
+const { scene } = Astro.props as { scene: SpaceScene };
+---
+
+<SpacePage locale="en" scene={scene} />

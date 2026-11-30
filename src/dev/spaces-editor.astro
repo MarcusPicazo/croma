@@ -1,0 +1,142 @@
+---
+/**
+ * DEV-ONLY: injected at /spaces/editor by the `croma-dev-routes` integration
+ * (astro.config.mjs) when running `astro dev`. Never part of a production build.
+ */
+import '../styles/global.css';
+import '../styles/experience.css';
+import '../styles/spaces.css';
+import SpaceEditor from '../components/spaces/SpaceEditor.tsx';
+import { getScenes } from '../spaces/scenes';
+
+const scenes = await getScenes();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Spaces editor (dev)</title>
+  </head>
+  <body>
+    <SpaceEditor client:load scenes={scenes} />
+  </body>
+</html>
+
+<style is:global>
+  .ed {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 400px;
+    height: 100vh;
+  }
+  .ed-stage {
+    position: relative;
+    overflow: hidden;
+    background: #000;
+  }
+  .ed-start {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: grid;
+    place-items: center;
+  }
+  .ed-cross {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 3;
+    width: 26px;
+    height: 26px;
+    margin: -13px 0 0 -13px;
+    border: 1.5px solid rgba(255, 255, 255, 0.8);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .ed-hud {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    z-index: 3;
+    margin: 0;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.6);
+    font: 12px ui-monospace, monospace;
+  }
+  .ed-panel {
+    overflow: auto;
+    padding: 18px;
+    border-left: 1px solid var(--hairline);
+    background: #0a0a0b;
+    font-size: 13px;
+  }
+  .ed-panel h1 {
+    margin: 0 0 14px;
+    font-size: 18px;
+    font-weight: 500;
+  }
+  .ed-field {
+    display: grid;
+    gap: 4px;
+    margin: 0 0 10px;
+    color: var(--muted);
+    flex: 1;
+  }
+  .ed-field input:not([type='range']):not([type='color']),
+  .ed-field select {
+    height: 34px;
+    padding: 0 8px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 8px;
+    background: #000;
+    color: var(--fg);
+    font: inherit;
+  }
+  .ed-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 8px;
+    margin: 10px 0;
+  }
+  .ed-help {
+    color: var(--subtle);
+    font-size: 12px;
+  }
+  .ed-list {
+    margin: 12px 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ed-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 7px 8px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--fg);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .ed-item[aria-pressed='true'] {
+    background: rgba(255, 255, 255, 0.1);
+  }
+  .ed-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+  .ed-form {
+    margin: 12px 0;
+    padding: 12px;
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+  }
+</style>

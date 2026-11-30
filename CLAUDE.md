@@ -20,7 +20,8 @@ Aesthetic: pure black (`#000`), Apple-like minimalism, light as the only ornamen
 | Concern | Choice |
 | --- | --- |
 | Framework | **Astro 5** + **TypeScript strict**. React islands **only** where there is interaction. |
-| Graphics | **WebGL2, no libraries** for the hero and the color engine. three.js is allowed **only** in `/spaces` (phase 5). |
+| Graphics | **WebGL2, no libraries** for the hero and the color engine. **three.js only in `/spaces`**, dynamic-imported after "Enter" (own chunk, never precached). |
+| Spatial audio | **omnitone** (FOA AmbiX → binaural), dynamic-imported only for `foa-ambix` scenes. |
 | Audio | **Web Audio API**, native; one shared `AudioContext` (`engine/audio/context.ts`). Pitch detection: **pitchy** (McLeod). |
 | PWA | `@vite-pwa/astro` (Workbox `generateSW`). |
 | Hosting | **Netlify** (`netlify.toml`). |
@@ -39,6 +40,7 @@ src/
     synesthesia-map.ts  ← Marcus's map: 12 notes → hex, per-octave params, optional per-timbre.
                           ⚠ PROVISIONAL values until phase 2.
     hero-tuning.ts      ← HERO_TUNING: every knob of the hero effect.
+    sound-colors.ts     ← Spaces: sound type → color/shape/band/names (⚠ PROVISIONAL), BAND_COLORS.
     features.ts         ← FEATURES flags (experience, spaces): false ⇒ "Coming soon" pills;
                           true ⇒ real links to /experience/ and /spaces/ (per locale).
   engine/               ← UI-independent engine (no DOM except its canvas).
@@ -52,6 +54,17 @@ src/
     audio/context.ts    ← shared AudioContext + unlockAudioOnGesture() (iOS resume on gesture).
     audio/Voice.ts      ← Synth/Voice (`force` option bypasses the throttle for keyboards/MIDI).
     shaders.ts · color.ts (buildPalette) · music.ts · index.ts
+  content/spaces/       ← one JSON per Synesthetic Space (schema in src/content.config.ts).
+  spaces/               ← Spaces logic, framework-agnostic (no React):
+    player.ts           ← SpacePlayer (three.js): inverted sphere + VideoTexture/CanvasTexture,
+                          pulse pool (rings/glow/sparkle/burst shaders), band particles, edge
+                          indicators, captions, gyro, WebXR, low-power, pause when hidden.
+    audio.ts            ← SpaceAudio: limiter + analyser bands (low/mid/high), stereo or FOA.
+    procedural.ts       ← placeholder: equirect painter + HRTF-spatialized synthesized soundscape.
+    controls.ts         ← LookControls: drag/inertia, pinch/wheel FOV, arrows, gyro (iOS permission).
+    shaders.ts · geometry.ts (yaw/pitch ↔ vector) · event-style.ts · captions.ts (live + WebVTT)
+    timeline.ts · source.ts (2K/4K/placeholder policy) · scenes.ts (getCollection) · types.ts
+  dev/spaces-editor.astro ← DEV-ONLY editor page (injected by astro.config `croma-dev-routes`).
   experience/           ← /experience logic, framework-agnostic (no React):
     stage.ts            ← Stage: dedicated ChromaEngine, or a soft color field (reduced motion /
                           no WebGL2); FlashGuard on every drop; arm() creates the GL lazily; capture().
@@ -80,6 +93,8 @@ src/
     experience/         ← React UI for /experience (client:load): Experience.tsx (shell:
                           notice, tabs, stage, capture, fullscreen, drag & drop), VoicePanel,
                           PlayPanel, ListenPanel, ColorsPanel, context.ts.
+    spaces/             ← SpacesGallery.astro (/spaces), SpacePage.astro + SpaceView.tsx (player UI,
+                          client:load, SSR pre-screen), SpaceEditor.tsx (dev only).
     SoundToggle.tsx · InstallButton.tsx · Footer.astro · Home.astro · ThanksPage.astro
   lib/
     sound-store.ts      ← global sound on/off shared between islands.
@@ -91,11 +106,14 @@ src/
     how-it-works.ts · teaser.ts · spaces.ts · not-found.ts
   i18n/                 ← en.ts, es.ts (typed by types.ts), index.ts helpers.
   layouts/Base.astro    ← <head>, SEO, hreflang, OG, JSON-LD, SW registration.
-  pages/  index (EN "/") · es/index ("/es/") · experience + es/experience · thanks + es/thanks (form no-JS fallback,
+  pages/  index (EN "/") · es/index ("/es/") · experience + es/experience · spaces/ (index, [scene],
+          captions/[file].ts → /spaces/captions/<slug>.<lang>.vtt) + es/spaces · thanks + es/thanks (form no-JS fallback,
           noindex) · 404 (engine draws a subtle "404"; ES copy on /es/* paths) · robots.txt.ts
   styles/global.css     ← tokens, fonts, layout primitives (.container/.section/.eyebrow/.cta),
                           island styles.
   styles/experience.css ← /experience (stage, dock, tabs, piano, transport, color map, notice).
+  styles/spaces.css     ← /spaces gallery + player.
+docs/SPACES.md          ← how to add a scene: record, export, ffmpeg 2K/4K, hosting (costs), editor.
 scripts/generate-icons.mjs ← PWA icons + OG images (og.png EN, og-es.png ES, with text via
                           opentype.js + Geist TTF from the `geist` devDependency).
 public/                 ← fonts, favicon.svg. public/icons/ is generated (gitignored).
@@ -152,6 +170,23 @@ Nothing below the fold costs anything at load:
 - **Capture** (PNG of the stage + signature) · **Full screen** (with webkit fallback; hidden where
   unsupported, e.g. iPhone) · **Low-power badge** when the engine drops below 45 fps.
 - **Offline**: once visited, the page is served network-first from the SW cache; all JS is precached.
+
+## How /spaces works (Synesthetic Spaces)
+
+- Gallery `/spaces` (static cards). Scene `/spaces/<slug>`: SSR pre-screen (poster = LCP,
+  headphones, controls, photosensitivity, captions links) → **Enter** (gesture: audio + video +
+  iOS motion permission) → dynamic import of `spaces/player.ts` (three.js).
+- Source: `source.ts` — placeholder (no URLs) → in-browser scene; else 2K, or 4K on desktop with a
+  fast connection. Videos are never in the repo (CDN; CORS + CSP `media-src`). Local previews for
+  the editor go in `public/spaces-media/` (gitignored, removed from `dist/` at build).
+- Coordinates: yaw 0 = initial forward = center of the equirect (sphere rotated −90°), + right;
+  pitch + up. Same convention in editor, player, captions, poster.
+- Each frame: band energies modulate active events → pulses (pool of 56 additive quads, flash
+  guard ≤ 3/s) at the event direction; background particles by band; edge glows for important
+  off-screen sounds; captions every 250 ms (relative direction words).
+- Slider "Synesthesia 0–100%" (video dims/desaturates as it rises) · "Synesthesia only" (video ≈ black).
+- Reduced motion: fewer particles, slower pulses, gyro never auto-enabled.
+- Editor: `npm run dev` → `/spaces/editor` (E = event at current time/direction; export JSON).
 
 ### Manual test script (/experience)
 
@@ -224,8 +259,10 @@ npm run preview   # serve dist/ (service worker active here, not in dev)
    capture, fullscreen, low-power, flash guard, reduced-motion field, offline, EN/ES.
    `FEATURES.experience = true` (landing teaser links here). Lighthouse 100×4 mobile + desktop.
    Next for this phase: timbre detection (feeds `timbre` in the map), real-device QA.
-5. **360° Spaces `/spaces`** — immersive scenes (three.js allowed here only).
-   When it ships: `FEATURES.spaces = true`.
+5. **360° Spaces `/spaces`** — ✅ done (session 5): gallery, player (video/placeholder, FOA,
+   gyro, WebXR, synesthesia layer, slider/solo, edge indicators, captions + WebVTT), dev editor,
+   docs/SPACES.md. Placeholder Metro scene until Marcus's recording. `FEATURES.spaces = true`.
+   Lighthouse 100×4 (gallery + scene, mobile + desktop).
 6. **Polish & awards submission** — perf/a11y audits, OG/press kit, case-study video, submissions.
 
 ### Open items / notes
@@ -239,6 +276,10 @@ npm run preview   # serve dist/ (service worker active here, not in dev)
 - Netlify Forms: after the first deploy, enable form detection in the Netlify UI
   (Forms → Enable) and set up email notifications for the `waitlist` form.
 - Waitlist submit only works on Netlify (locally it shows the error state — expected).
+- Spaces: record the Metro, encode (docs/SPACES.md), host (recommended: Cloudflare R2), set
+  URLs + `"placeholder": null` in `metro-cdmx.json`, re-tag events in the editor, add the CDN
+  host to `media-src` in netlify.toml. Real-device QA: iOS motion permission, Quest/Vision Pro WebXR.
+- `sound-colors.ts` values are provisional (Marcus's real colors per sound type).
 - /experience needs real-device QA: Safari macOS/iOS (mic + AudioContext resume), Firefox
   (Web MIDI asks for a site-permission add-on), Android Chrome. Automated tests used Chromium
   with a fake mic (440 Hz file) and CPU WebGL (SwiftShader).

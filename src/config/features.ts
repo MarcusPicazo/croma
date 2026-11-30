@@ -5,7 +5,7 @@
  */
 export const FEATURES = {
   experience: true,
-  spaces: false,
+  spaces: true,
 } as const;
 
 export type Feature = keyof typeof FEATURES;
