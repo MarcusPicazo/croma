@@ -5,6 +5,7 @@ import Header from '../Header.astro';
 import Footer from '../Footer.astro';
 import { localePath, t, type Locale } from '../../i18n';
 import { getScenes } from '../../spaces/scenes';
+import { ogImagePath } from '../../config/og-routes';
 
 interface Props {
   locale: Locale;
@@ -14,7 +15,7 @@ const dict = t(locale).spacesPage;
 const scenes = await getScenes();
 ---
 
-<Base locale={locale} title={dict.metaTitle} description={dict.metaDescription} path="/spaces/">
+<Base locale={locale} title={dict.metaTitle} description={dict.metaDescription} path="/spaces/" ogImage={ogImagePath('spaces', locale)}>
   <Header locale={locale} path="/spaces/" showNav={false} />
   <main id="main" tabindex="-1" class="spg">
     <div class="container">

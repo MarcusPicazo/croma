@@ -169,7 +169,8 @@ export class LookControls {
     this.gyro.alpha = e.alpha;
     this.gyro.beta = e.beta ?? 0;
     this.gyro.gamma = e.gamma ?? 0;
-    this.gyro.orient = screen.orientation?.angle ?? 0;
+    // screen.orientation is missing on older iOS: fall back to window.orientation.
+    this.gyro.orient = screen.orientation?.angle ?? (window as Window & { orientation?: number }).orientation ?? 0;
     this.gyro.has = true;
   };
 

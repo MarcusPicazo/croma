@@ -16,6 +16,7 @@ import opentype from 'opentype.js';
 import { BRAND } from '../src/config/brand.ts';
 import { NOTE_COLORS, NOTE_NAMES } from '../src/config/synesthesia-map.ts';
 import { SOUND_COLORS } from '../src/config/sound-colors.ts';
+import { OG_ROUTES } from '../src/config/og-routes.ts';
 
 const OUT = fileURLToPath(new URL('../public/icons/', import.meta.url));
 
@@ -110,12 +111,14 @@ function textPath(font, text, x, y, size, tracking = 0) {
 }
 
 /** Open Graph image: rings of light on black + brand name + tagline. */
-async function og(locale, file) {
+async function og(locale, file, subtitle = BRAND.tagline[locale], background = null) {
   const W = 1200;
   const H = 630;
-  const rings = await render(W, H, { size: 780, cx: W * 0.74, cy: H * 0.5 }).png().toBuffer();
+  const rings = background
+    ? await sharp(background).resize(W, H, { fit: 'cover' }).modulate({ brightness: 0.85 }).png().toBuffer()
+    : await render(W, H, { size: 780, cx: W * 0.74, cy: H * 0.5 }).png().toBuffer();
   const name = textPath(fonts.medium, BRAND.name, 88, 318, 132, -0.045);
-  const tagline = textPath(fonts.medium, BRAND.tagline[locale], 92, 392, 46, -0.03);
+  const tagline = textPath(fonts.medium, subtitle, 92, 392, 46, -0.03);
   const by =
     locale === 'es'
       ? `Una experiencia de sinestesia de ${BRAND.author.name}`
@@ -194,8 +197,102 @@ async function spacePosters() {
   );
 }
 
+/** One OG image per route and language (texts in src/config/og-routes.ts). */
+function routeOgs() {
+  return Object.entries(OG_ROUTES).flatMap(([route, t]) =>
+    ['en', 'es'].map((lang) => og(lang, `og-${route}-${lang}.png`, t[lang])),
+  );
+}
+
+/** One OG image per Space scene, composed over its generated poster. */
+async function sceneOgs() {
+  const dir = fileURLToPath(new URL('../src/content/spaces/', import.meta.url));
+  const files = (await readdir(dir)).filter((f) => f.endsWith('.json'));
+  for (const f of files) {
+    const scene = JSON.parse(await readFile(join(dir, f), 'utf8'));
+    const slug = f.replace(/\.json$/, '');
+    const poster = scene.meta?.poster ?? '';
+    const local = poster.startsWith('/icons/') ? join(OUT, poster.replace('/icons/', '')) : null;
+    const bg = local ? await readFile(local).catch(() => null) : null;
+    for (const lang of ['en', 'es']) {
+      const title = scene.meta.title[lang].slice(0, 42);
+      await og(lang, `og-space-${slug}-${lang}.png`, title, bg);
+    }
+  }
+}
+
+// ───────────── Press kit brand assets (public/press/brand/, generated) ─────────────
+const PRESS = fileURLToPath(new URL('../public/press/brand/', import.meta.url));
+
+/** The mark: three rings of 12 arcs (one per note, C at the top, clockwise). */
+function markSvg(size = 1024, background = null) {
+  const c = size / 2;
+  const rings = [
+    { r: 0.36, w: 0.034, a: 1 },
+    { r: 0.27, w: 0.026, a: 0.7 },
+    { r: 0.18, w: 0.02, a: 0.45 },
+  ];
+  const seg = (Math.PI * 2) / 12;
+  const arcs = rings
+    .map((ring) =>
+      NOTE_NAMES.map((n, i) => {
+        const a0 = -Math.PI / 2 + i * seg - seg / 2 + 0.035;
+        const a1 = a0 + seg - 0.07;
+        const R = ring.r * size;
+        const p = (a) => `${(c + Math.cos(a) * R).toFixed(2)} ${(c + Math.sin(a) * R).toFixed(2)}`;
+        return `<path d="M ${p(a0)} A ${R.toFixed(2)} ${R.toFixed(2)} 0 0 1 ${p(a1)}" stroke="${NOTE_COLORS[n]}" stroke-width="${(ring.w * size).toFixed(2)}" stroke-linecap="round" opacity="${ring.a}"/>`;
+      }).join(''),
+    )
+    .join('');
+  const bg = background ? `<rect width="${size}" height="${size}" fill="${background}"/>` : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${bg}<g fill="none">${arcs}</g></svg>`;
+}
+
+function wordmarkSvg(fill, height = 200) {
+  const size = height;
+  const t = textPath(fonts.medium, BRAND.name, 0, size * 0.78, size, -0.045);
+  const w = Math.ceil(t.width + size * 0.08);
+  return { svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${size}" viewBox="0 0 ${w} ${size}"><path d="${t.d}" fill="${fill}"/></svg>`, w };
+}
+
+async function pressAssets() {
+  await mkdir(PRESS, { recursive: true });
+  const { writeFile } = await import('node:fs/promises');
+  const light = wordmarkSvg(BRAND.colors.foreground);
+  const dark = wordmarkSvg('#000000');
+  await writeFile(PRESS + 'croma-wordmark-light.svg', light.svg);
+  await writeFile(PRESS + 'croma-wordmark-dark.svg', dark.svg);
+  await sharp(Buffer.from(light.svg), { density: 288 }).png().toFile(PRESS + 'croma-wordmark-light.png');
+  await sharp(Buffer.from(dark.svg), { density: 288 }).png().toFile(PRESS + 'croma-wordmark-dark.png');
+  await writeFile(PRESS + 'croma-mark.svg', markSvg(1024));
+  await sharp(Buffer.from(markSvg(1024, '#000000'))).png().toFile(PRESS + 'croma-mark-on-black.png');
+  await sharp(Buffer.from(markSvg(1024, '#ffffff'))).png().toFile(PRESS + 'croma-mark-on-white.png');
+  // Lockups 2400×1200: mark + wordmark.
+  for (const [bg, fill, name] of [
+    ['#000000', BRAND.colors.foreground, 'on-black'],
+    ['#ffffff', '#000000', 'on-white'],
+  ]) {
+    const W = 2400;
+    const H = 1200;
+    const mark = markSvg(760).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
+    const word = textPath(fonts.medium, BRAND.name, 1080, 720, 300, -0.045);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="${bg}"/><g transform="translate(260 220)">${mark}</g><path d="${word.d}" fill="${fill}"/></svg>`;
+    await sharp(Buffer.from(svg)).png().toFile(PRESS + `croma-lockup-${name}.png`);
+  }
+}
+
+/** 960 px thumbnails of the committed press screenshots (for /press). */
+async function pressThumbs() {
+  const src = fileURLToPath(new URL('../public/press/screens/', import.meta.url));
+  const out = fileURLToPath(new URL('../public/press/brand/thumbs/', import.meta.url));
+  await mkdir(out, { recursive: true });
+  const files = (await readdir(src).catch(() => [])).filter((f) => /^\d\d-.*\.jpg$/.test(f));
+  await Promise.all(files.map((f) => sharp(join(src, f)).resize(960).jpeg({ quality: 80, mozjpeg: true }).toFile(join(out, f))));
+}
+
 await mkdir(OUT, { recursive: true });
 await Promise.all([
+  pressThumbs(),
   icon('icon-192.png', 192),
   icon('icon-512.png', 512),
   // Maskable: keep the mark inside the 80% safe zone.
@@ -205,5 +302,8 @@ await Promise.all([
   og('en', 'og.png'),
   og('es', 'og-es.png'),
   spacePosters(),
+  ...routeOgs(),
+  pressAssets(),
 ]);
+await sceneOgs(); // needs the posters above
 console.log('✓ icons generated in public/icons/');

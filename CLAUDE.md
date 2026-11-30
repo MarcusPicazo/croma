@@ -41,6 +41,7 @@ src/
                           ⚠ PROVISIONAL values until phase 2.
     hero-tuning.ts      ← HERO_TUNING: every knob of the hero effect.
     sound-colors.ts     ← Spaces: sound type → color/shape/band/names (⚠ PROVISIONAL), BAND_COLORS.
+    og-routes.ts        ← OG image texts per route (read by the Node build script) + path helpers.
     features.ts         ← FEATURES flags (experience, spaces): false ⇒ "Coming soon" pills;
                           true ⇒ real links to /experience/ and /spaces/ (per locale).
   engine/               ← UI-independent engine (no DOM except its canvas).
@@ -93,6 +94,7 @@ src/
     experience/         ← React UI for /experience (client:load): Experience.tsx (shell:
                           notice, tabs, stage, capture, fullscreen, drag & drop), VoicePanel,
                           PlayPanel, ListenPanel, ColorsPanel, context.ts.
+    case/               ← AboutProject.astro (/about-project case study), PressKit.astro (/press).
     spaces/             ← SpacesGallery.astro (/spaces), SpacePage.astro + SpaceView.tsx (player UI,
                           client:load, SSR pre-screen), SpaceEditor.tsx (dev only).
     SoundToggle.tsx · InstallButton.tsx · Footer.astro · Home.astro · ThanksPage.astro
@@ -104,19 +106,29 @@ src/
     motion.ts           ← Lenis + GSAP/ScrollTrigger (lazy), reveals ([data-reveal]),
                           word scrub ([data-words]), smooth anchors; onMotionReady(cb).
     how-it-works.ts · teaser.ts · spaces.ts · not-found.ts
-  i18n/                 ← en.ts, es.ts (typed by types.ts), index.ts helpers.
+  i18n/                 ← en.ts, es.ts (typed by types.ts), index.ts helpers, press-descriptions.ts
+                          (50/200-word EN/ES descriptions shared by /press and docs/SUBMISSIONS.md).
   layouts/Base.astro    ← <head>, SEO, hreflang, OG, JSON-LD, SW registration.
   pages/  index (EN "/") · es/index ("/es/") · experience + es/experience · spaces/ (index, [scene],
           captions/[file].ts → /spaces/captions/<slug>.<lang>.vtt) + es/spaces · thanks + es/thanks (form no-JS fallback,
-          noindex) · 404 (engine draws a subtle "404"; ES copy on /es/* paths) · robots.txt.ts
+          noindex) · about-project + es/about-project · press + es/press ·
+          404 (engine draws a subtle "404"; ES copy on /es/* paths) · robots.txt.ts
   styles/global.css     ← tokens, fonts, layout primitives (.container/.section/.eyebrow/.cta),
                           island styles.
   styles/experience.css ← /experience (stage, dock, tabs, piano, transport, color map, notice).
   styles/spaces.css     ← /spaces gallery + player.
 docs/SPACES.md          ← how to add a scene: record, export, ffmpeg 2K/4K, hosting (costs), editor.
-scripts/generate-icons.mjs ← PWA icons + OG images (og.png EN, og-es.png ES, with text via
-                          opentype.js + Geist TTF from the `geist` devDependency).
-public/                 ← fonts, favicon.svg. public/icons/ is generated (gitignored).
+docs/SUBMISSIONS.md     ← awards entry texts, categories, checklist (TODOs to verify).
+docs/AUDIT.md           ← final audit report (Lighthouse, perf, a11y, compatibility, SEO/PWA).
+scripts/audit/          ← lighthouse.mjs · a11y.mjs (axe + keyboard walk) · perf.mjs (fps, long
+                          tasks, bundles) · seo.mjs (meta/OG/hreflang/sitemap/manifest/press counts).
+scripts/press/          ← capture-kit.mjs (virtual clock) · screenshots.mjs (press + manifest
+                          shots → public/press/screens/, committed) · record-video.mjs (≈75 s 1080p
+                          video + re-synthesized soundtrack → press-output/, gitignored).
+scripts/generate-icons.mjs ← PWA icons, OG images (home, per route, per scene), Spaces posters and
+                          press brand assets (public/press/brand/), text via opentype.js + Geist TTF.
+public/                 ← fonts, favicon.svg, press/screens/ (committed). public/icons/ and
+                          public/press/brand/ are generated (gitignored).
 netlify.toml            ← build, security headers (CSP…), cache headers.
 ```
 
@@ -234,6 +246,23 @@ rem-capped type scales with the screen.
 - Sound is **off by default**, never clips (limiter), max 8 voices.
 - Test in Chrome, Safari (macOS + iOS), Firefox; touch + mouse.
 
+## Audits & press tooling
+
+```bash
+npm run build && npm run preview          # serve dist/ on :4321, then in another terminal:
+npm run audit:lighthouse                  # every route, mobile + desktop (fails if any < 95)
+npm run audit:a11y                        # axe WCAG 2.2 AA (+ reduced motion, states) + keyboard walk
+npm run audit:perf                        # fps/long tasks per experience + bundle sizes
+HEADED=1 npm run audit:perf               # same with your real GPU (headed window)
+npm run audit:seo                         # no server needed: meta/OG/hreflang/sitemap/manifest
+npm run press:screenshots                 # regenerate public/press/screens/*
+npm run press:video                       # ≈75 s 1080p video → press-output/ (needs ffmpeg)
+```
+
+Capture scripts run pages on a **virtual clock** (`page.clock`, paused) and step frames
+explicitly, so captures are complete and smooth even on CPU-only WebGL. `Synth.play` pushes to
+`window.__cromaNoteLog` only when the video script defines it (soundtrack re-synthesis).
+
 ## Commands
 
 ```bash
@@ -263,7 +292,13 @@ npm run preview   # serve dist/ (service worker active here, not in dev)
    gyro, WebXR, synesthesia layer, slider/solo, edge indicators, captions + WebVTT), dev editor,
    docs/SPACES.md. Placeholder Metro scene until Marcus's recording. `FEATURES.spaces = true`.
    Lighthouse 100×4 (gallery + scene, mobile + desktop).
-6. **Polish & awards submission** — perf/a11y audits, OG/press kit, case-study video, submissions.
+6. **Polish & awards submission** — ✅ done (session 6): full audit (Lighthouse 12 routes × 2,
+   axe 36 runs, keyboard walk, perf + shader optimization ~15%, compatibility review + fixes,
+   SEO/PWA checks, manifest screenshots/shortcuts), /about-project case study, /press kit
+   (logos, 6 screenshots, 50/200-word descriptions EN/ES, bio), per-route OG images,
+   docs/SUBMISSIONS.md, docs/AUDIT.md, automated submission video.
+   Remaining before submitting: see docs/SUBMISSIONS.md §0 (real colors, placeholders, real
+   Metro recording, domain, real-device QA, regenerate media).
 
 ### Open items / notes
 

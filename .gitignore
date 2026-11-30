@@ -24,3 +24,11 @@ npm-debug.log*
 
 # Local 360 test/preview videos (never committed — videos live on a CDN)
 public/spaces-media/
+# Generated press brand assets (scripts/generate-icons.mjs)
+public/press/brand/
+
+# Audit outputs (scripts/audit/*)
+audit-reports/
+
+# Submission video output (scripts/press/record-video.mjs)
+press-output/

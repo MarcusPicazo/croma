@@ -9,13 +9,12 @@ export class ChromaEngineUnsupportedError extends Error {
 }
 
 type UniformName =
-  | 'uPixelRatio' | 'uTime' | 'uCount' | 'uDrops' | 'uColors' | 'uSpeed' | 'uLife'
-  | 'uThickness' | 'uRingSpacing' | 'uRings' | 'uExposure' | 'uDispersion' | 'uCore'
-  | 'uInterference' | 'uGrain' | 'uFrame';
+  | 'uPixelRatio' | 'uTime' | 'uCount' | 'uDrops' | 'uColors' | 'uParams'
+  | 'uRingSpacing' | 'uRings' | 'uExposure' | 'uInterference' | 'uGrain' | 'uFrame';
 
 const UNIFORMS: readonly UniformName[] = [
-  'uPixelRatio', 'uTime', 'uCount', 'uDrops', 'uColors', 'uSpeed', 'uLife', 'uThickness',
-  'uRingSpacing', 'uRings', 'uExposure', 'uDispersion', 'uCore', 'uInterference', 'uGrain', 'uFrame',
+  'uPixelRatio', 'uTime', 'uCount', 'uDrops', 'uColors', 'uParams',
+  'uRingSpacing', 'uRings', 'uExposure', 'uInterference', 'uGrain', 'uFrame',
 ];
 
 /**
@@ -129,6 +128,7 @@ export class GLCore {
     count: number,
     pos: Float32Array,
     col: Float32Array,
+    params: Float32Array,
     tuning: HeroTuning,
     frame: number,
   ): void {
@@ -139,14 +139,9 @@ export class GLCore {
     gl.bindVertexArray(this.vao);
 
     if (this.uploadedTuning !== tuning) {
-      gl.uniform1f(this.loc.uSpeed, tuning.waveSpeed);
-      gl.uniform1f(this.loc.uLife, tuning.dropLife);
-      gl.uniform1f(this.loc.uThickness, tuning.ringThickness);
       gl.uniform1f(this.loc.uRingSpacing, tuning.ringSpacing);
       gl.uniform1i(this.loc.uRings, Math.max(1, Math.min(MAX_RINGS, Math.round(tuning.ringCount))));
       gl.uniform1f(this.loc.uExposure, tuning.exposure);
-      gl.uniform1f(this.loc.uDispersion, tuning.dispersion);
-      gl.uniform1f(this.loc.uCore, tuning.coreGlow);
       gl.uniform1f(this.loc.uInterference, tuning.interference);
       gl.uniform1f(this.loc.uGrain, tuning.grain);
       this.uploadedTuning = tuning;
@@ -159,6 +154,7 @@ export class GLCore {
     if (count > 0) {
       gl.uniform4fv(this.loc.uDrops, pos, 0, count * 4);
       gl.uniform4fv(this.loc.uColors, col, 0, count * 4);
+      gl.uniform4fv(this.loc.uParams, params, 0, count * 4);
     }
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }

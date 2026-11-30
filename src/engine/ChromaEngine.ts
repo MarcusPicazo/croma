@@ -53,6 +53,10 @@ export interface ChromaEngineOptions {
 }
 
 const NEVER = -1e9;
+const smoothstep = (e0: number, e1: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
+  return t * t * (3 - 2 * t);
+};
 /** Rebase the clock after this many seconds (when idle) to keep float32 precision. */
 const REBASE_AFTER = 1800;
 
@@ -87,6 +91,7 @@ export class ChromaEngine {
   private readonly ringCol = new Float32Array(MAX_DROPS * 4); // r, g, b, amp
   private readonly upPos = new Float32Array(MAX_DROPS * 4);
   private readonly upCol = new Float32Array(MAX_DROPS * 4);
+  private readonly upPar = new Float32Array(MAX_DROPS * 4);
   private head = 0;
   private live = 0;
   /** Custom palette (null ⇒ Marcus's map). */
@@ -334,7 +339,8 @@ export class ChromaEngine {
 
   /** Compacts live drops into the upload buffers (CSS px, y-up). Returns the count. */
   private compact(t: number): number {
-    const life = this.tuning.dropLife;
+    const tu = this.tuning;
+    const life = tu.dropLife;
     const W = this.cssW;
     const H = this.cssH;
     let n = 0;
@@ -342,15 +348,25 @@ export class ChromaEngine {
       const o = i * 4;
       const age = t - this.ringPos[o + 2]!;
       if (age < 0 || age >= life) continue;
+      // Everything that depends only on the drop's age is computed here, once
+      // per drop per frame, instead of once per pixel in the shader.
+      const a = age / life;
+      const sc = this.ringPos[o + 3]!;
+      const env = this.ringCol[o + 3]! * smoothstep(0, 0.045, age) * Math.exp(-2.8 * a) * (1 - smoothstep(0.72, 1, a));
+      if (env < 0.0003) continue; // imperceptible tail: don't pay for it on the GPU
       const u = n * 4;
       this.upPos[u] = this.ringPos[o]! * W;
       this.upPos[u + 1] = (1 - this.ringPos[o + 1]!) * H;
-      this.upPos[u + 2] = this.ringPos[o + 2]!;
-      this.upPos[u + 3] = this.ringPos[o + 3]!;
+      this.upPos[u + 2] = tu.waveSpeed * sc * age * (1 - 0.25 * a); // radius: gentle deceleration
+      this.upPos[u + 3] = tu.ringThickness * sc * (0.45 + 0.55 * Math.exp(-1.8 * a)); // width decays
       this.upCol[u] = this.ringCol[o]!;
       this.upCol[u + 1] = this.ringCol[o + 1]!;
       this.upCol[u + 2] = this.ringCol[o + 2]!;
-      this.upCol[u + 3] = this.ringCol[o + 3]!;
+      this.upCol[u + 3] = env;
+      this.upPar[u] = a;
+      this.upPar[u + 1] = sc;
+      this.upPar[u + 2] = tu.coreGlow * Math.exp(-5 * a);
+      this.upPar[u + 3] = tu.dispersion * (0.35 + 1.1 * a); // dispersion grows as it travels
       n++;
     }
     this.live = n;
@@ -362,7 +378,7 @@ export class ChromaEngine {
     const h = this.canvas.height;
     const core = this.core;
     if (this.shared) core.ensureSize(w, h);
-    core.draw(w, h, w / this.cssW, t, n, this.upPos, this.upCol, this.tuning, this.frameIndex++);
+    core.draw(w, h, w / this.cssW, t, n, this.upPos, this.upCol, this.upPar, this.tuning, this.frameIndex++);
     // Shared mode: copy the freshly rendered bottom-left region into our canvas
     // (same task, so the drawing buffer is still valid).
     if (this.ctx2d) this.ctx2d.drawImage(core.canvas, 0, core.canvas.height - h, w, h, 0, 0, w, h);

@@ -100,6 +100,10 @@ export interface Dictionary {
 
   spacesPage: SpacesDict;
 
+  aboutProject: AboutProjectDict;
+
+  press: PressDict;
+
   notFound: { title: string; body: string; back: string };
 
   footer: {
@@ -108,6 +112,8 @@ export interface Dictionary {
     linkedin: string;
     portfolio: string;
     typeface: string;
+    /** Screen-reader hint for links that open a new tab. */
+    newTab: string;
     install: string;
     iosInstall: string;
     rights: string;
@@ -223,4 +229,41 @@ export interface SpacesDict {
     noteColor: string;
     where: { ahead: string; right: string; left: string; behind: string; above: string; below: string };
   };
+}
+
+export interface CaseSection {
+  id: string;
+  eyebrow: string;
+  title: string;
+  /** Paragraphs. Strings starting with "[Placeholder" render as dashed boxes. */
+  body: string[];
+  points?: { title: string; body: string }[];
+}
+
+/** /about-project — case study for juries. */
+export interface AboutProjectDict {
+  metaTitle: string;
+  metaDescription: string;
+  eyebrow: string;
+  title: string;
+  lede: string;
+  facts: { value: string; label: string }[];
+  sections: CaseSection[];
+  credits: { eyebrow: string; title: string; rows: { role: string; name: string }[]; built: string; note: string };
+  next: { title: string; experience: string; spaces: string; press: string };
+}
+
+/** /press — press kit. */
+export interface PressDict {
+  metaTitle: string;
+  metaDescription: string;
+  eyebrow: string;
+  title: string;
+  lede: string;
+  logos: { title: string; body: string; items: { file: string; label: string }[] };
+  screens: { title: string; body: string; items: { file: string; alt: string }[]; download: string };
+  descriptions: { title: string; short: string; long: string; copy: string; copied: string; words: string };
+  bio: { title: string; body: string[] };
+  contact: { title: string; body: string };
+  footerLinks: { about: string; press: string };
 }

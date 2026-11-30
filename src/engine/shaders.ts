@@ -27,19 +27,18 @@ precision highp int;
 uniform float uPixelRatio;
 uniform float uTime;
 uniform int   uCount;
-// xy: center (CSS px, y-up) · z: birth time (s) · w: wave scale (octave)
+// Per-drop values depending only on age are precomputed on the CPU once per
+// drop per frame (not once per pixel):
+// xy: center (CSS px, y-up) · z: ring radius · w: ring width (CSS px)
 uniform vec4  uDrops[MAX_DROPS];
-// rgb: linear color · a: amplitude
+// rgb: linear color · a: amplitude envelope (attack · decay · tail)
 uniform vec4  uColors[MAX_DROPS];
+// x: age fraction 0..1 · y: wave scale (octave) · z: core amplitude · w: dispersion (CSS px)
+uniform vec4  uParams[MAX_DROPS];
 
-uniform float uSpeed;
-uniform float uLife;
-uniform float uThickness;
 uniform float uRingSpacing;
 uniform int   uRings;
 uniform float uExposure;
-uniform float uDispersion;
-uniform float uCore;
 uniform float uInterference;
 uniform float uGrain;
 uniform uint  uFrame;
@@ -66,29 +65,23 @@ void main() {
     if (i >= uCount) break;
     vec4 d = uDrops[i];
     vec4 c = uColors[i];
+    vec4 q = uParams[i];
 
-    float age = uTime - d.z;
-    float a = clamp(age / uLife, 0.0, 1.0);
-    float sc = d.w;
-    float dist = length(p - d.xy);
-
-    // Ripples decelerate gently as they spread; low notes are larger & slower.
-    float radius  = uSpeed * sc * age * (1.0 - 0.25 * a);
-    // Exponential decay of thickness (with a floor so rings never alias).
-    float width   = uThickness * sc * (0.45 + 0.55 * exp(-1.8 * a));
+    float radius  = d.z;
+    float width   = d.w;
+    float a       = q.x;
+    float sc      = q.y;
+    float disp    = q.w;
     float spacing = uRingSpacing * sc;
-    // Dispersion grows as the wave travels, like light through a prism.
-    float disp    = uDispersion * (0.35 + 1.1 * a);
     float coreR   = (9.0 + 26.0 * a) * sc;
 
+    // Early out with squared distances (no sqrt for pixels the drop can't reach).
+    vec2 dp = p - d.xy;
+    float dd = dot(dp, dp);
     float reach = max(radius + 3.5 * width + disp, 3.0 * coreR);
-    if (dist > reach) continue;
-
-    // Amplitude envelope: soft attack, exponential decay, clean tail to zero.
-    float env = c.a
-      * smoothstep(0.0, 0.045, age)
-      * exp(-2.8 * a)
-      * (1.0 - smoothstep(0.72, 1.0, a));
+    if (dd > reach * reach) continue;
+    float dist = sqrt(dd);
+    float env = c.a;
 
     // Slight desaturation in the rings gives every channel energy, so the
     // R/G/B radius offsets read as subtle prismatic fringes.
@@ -99,11 +92,13 @@ void main() {
     float inner = radius - float(uRings - 1) * spacing - 3.5 * width - disp;
     if (dist > inner) {
       float k_amp = 1.0;
+      float iw = 1.0 / width;
       for (int k = 0; k < MAX_RINGS; k++) {
         if (k >= uRings) break;
         float rk = radius - float(k) * spacing;
-        if (rk > 0.0) {
-          float iw = 1.0 / width;
+        // Only evaluate this ring's gaussians near its band (beyond 3.5 widths
+        // the contribution is < e^-12 — invisible).
+        if (rk > 0.0 && abs(dist - rk) < 3.5 * width + disp) {
           vec3 x = (vec3(dist) - vec3(rk + disp, rk, rk - disp)) * iw;
           vec3 g = exp(-x * x);
           float grow = smoothstep(0.0, 2.5 * width, rk);
@@ -115,7 +110,7 @@ void main() {
       }
     }
 
-    float core = uCore * exp(-(dist * dist) / (coreR * coreR)) * exp(-5.0 * a);
+    float core = q.z * exp(-dd / (coreR * coreR));
 
     light += env * (ringTint * rings + c.rgb * core);
 

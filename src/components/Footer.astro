@@ -1,13 +1,14 @@
 ---
 import { BRAND } from '../config/brand';
-import { t, type Locale } from '../i18n';
+import { localePath, t, type Locale } from '../i18n';
 import InstallButton from './InstallButton.tsx';
 
 interface Props {
   locale: Locale;
 }
 const { locale } = Astro.props;
-const dict = t(locale).footer;
+const all = t(locale);
+const dict = all.footer;
 const year = new Date().getFullYear();
 ---
 
@@ -17,8 +18,10 @@ const year = new Date().getFullYear();
       {dict.designedBy} <span class="roles">{dict.roles}</span>
     </p>
     <ul class="links" role="list">
-      <li><a href={BRAND.links.linkedin} rel="me noopener" target="_blank">{dict.linkedin}<span aria-hidden="true"> ↗</span></a></li>
-      <li><a href={BRAND.links.portfolio} rel="me noopener" target="_blank">{dict.portfolio}<span aria-hidden="true"> ↗</span></a></li>
+      <li><a href={BRAND.links.linkedin} rel="me noopener" target="_blank">{dict.linkedin}<span aria-hidden="true"> ↗</span><span class="visually-hidden"> {dict.newTab}</span></a></li>
+      <li><a href={BRAND.links.portfolio} rel="me noopener" target="_blank">{dict.portfolio}<span aria-hidden="true"> ↗</span><span class="visually-hidden"> {dict.newTab}</span></a></li>
+      <li><a href={localePath(locale, '/about-project/')}>{all.press.footerLinks.about}</a></li>
+      <li><a href={localePath(locale, '/press/')}>{all.press.footerLinks.press}</a></li>
     </ul>
     <div class="meta">
       <p>© {year} {BRAND.author.name}. {dict.rights}</p>

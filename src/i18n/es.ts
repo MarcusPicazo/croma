@@ -271,6 +271,144 @@ const es: Dictionary = {
     },
   },
 
+  aboutProject: {
+    metaTitle: `Sobre el proyecto — ${BRAND.name}`,
+    metaDescription: 'Caso de estudio: cómo Croma convierte la percepción de un sinestésico en una experiencia en tiempo real con WebGL2 y Web Audio, accesible y privada.',
+    eyebrow: 'Sobre el proyecto',
+    title: 'El mapa de un sinestésico, hecho para tocarse.',
+    lede: `${BRAND.name} nace de una sola fuente auténtica: los colores que ${BRAND.author.name} ve cuando escucha. Todo lo demás —el motor de luz, el análisis de audio, los espacios en 360°— existe para que cualquiera pueda habitar esa percepción por un momento.`,
+    facts: [
+      { value: '0 bytes', label: 'de tu audio salen de tu dispositivo' },
+      { value: '≤ 3', label: 'destellos intensos por segundo, garantizado en el código' },
+      { value: '2', label: 'contextos WebGL como máximo por página, para todos los lienzos' },
+      { value: '0', label: 'librerías gráficas en el motor de luz' },
+    ],
+    sections: [
+      {
+        id: 'concept',
+        eyebrow: '01 — Concepto',
+        title: 'Un mapa auténtico, no una metáfora.',
+        body: [
+          'La mayoría de los visualizadores “de sonido a color” inventan una paleta. Croma hace lo contrario: un solo archivo guarda el mapa de Marcus —un color para cada una de las doce notas, cómo las octavas los oscurecen o iluminan, y cómo el timbre los modifica—. El hero, el teclado, la plataforma y los espacios leen de ahí, así que todo el sitio se recolorea cuando el mapa se afina.',
+          '[Placeholder — Marcus: cómo describiste tus colores por primera vez, cómo los documentaste para Croma y qué significa compartirlos. 3–4 frases.]',
+        ],
+      },
+      {
+        id: 'engineering',
+        eyebrow: '02 — Reto técnico',
+        title: 'Luz y sonido, en tiempo real, en una pestaña del navegador.',
+        body: ['Cuatro sistemas debían sentirse como un solo instrumento: un motor de luz, análisis de audio en vivo, síntesis y reproducción inmersiva en 360°.'],
+        points: [
+          {
+            title: 'Un motor de luz escrito desde cero',
+            body: 'ChromaEngine es WebGL2 escrito a mano: un búfer circular de 64 “gotas”, cada una dibujada como anillos gaussianos concéntricos con radios distintos por canal para la dispersión cromática, interferencia entre crestas y valles, luz aditiva y un tone mapping exponencial suave, más grano y dithering para que el negro siga siendo negro. Sin asignaciones de memoria por fotograma; los shaders compilan en segundo plano; la resolución se adapta si bajan los fps; todos los lienzos de sección comparten un solo contexto GPU fuera de pantalla.',
+          },
+          {
+            title: 'Escuchar en tiempo real',
+            body: 'Tu voz se sigue con el método de McLeod sobre el micrófono; las canciones se dividen en bandas por octava cuyos ataques se vuelven ondas; el teclado de la computadora y Web MIDI tocan un sintetizador hecho con la Web Audio API —timbre de campana FM, envolvente, filtro y una reverberación cuya respuesta al impulso se genera en código.',
+          },
+          {
+            title: 'Sonido que puedes habitar',
+            body: 'Espacios sinestésicos proyecta video 360° sobre una esfera invertida con three.js, que se carga solo al entrar. Las grabaciones ambisónicas se decodifican a audio binaural que gira con tu cabeza, y cada sonido etiquetado aparece en su color justo donde ocurre, modulado en vivo por la energía del propio audio.',
+          },
+          {
+            title: 'Rápido por diseño',
+            body: 'Nada de lo que está fuera de la vista cuesta al cargar: los contextos GPU, las librerías de movimiento y three.js se crean cuando hay intención de usarlos. El resultado obtuvo 100 en las cuatro categorías de Lighthouse en móvil y escritorio en nuestras auditorías (el método está en el kit de prensa).',
+          },
+        ],
+      },
+      {
+        id: 'access',
+        eyebrow: '03 — Accesibilidad y privacidad',
+        title: 'Hecho para todas las formas de percibir.',
+        body: ['Una experiencia sobre la percepción tiene que respetarla: la sensibilidad al movimiento, la fotosensibilidad, la audición y la privacidad fueron restricciones de diseño desde el primer commit.'],
+        points: [
+          { title: 'Privacidad por arquitectura', body: 'El micrófono y los archivos se analizan en memoria, en tu dispositivo. Nada se graba, se guarda ni se sube, y no hay analítica ni cookies de rastreo.' },
+          { title: 'Fotosensibilidad', body: 'Un aviso antes de cada experiencia intensa y un límite de tres destellos intensos por segundo, suavizando todo lo que lo exceda.' },
+          { title: 'Movimiento reducido', body: 'Con reducir movimiento, las ondas se vuelven campos de color lentos, hay menos partículas y se apagan el scroll suave y el giroscopio.' },
+          { title: 'Sonido para quien no lo oye', body: 'Los subtítulos describen cada sonido, su color y dónde está respecto a tu vista; las notas se anuncian al lector de pantalla; todo funciona con teclado.' },
+        ],
+      },
+      {
+        id: 'process',
+        eyebrow: '04 — Proceso',
+        title: 'Construido por fases, medido en cada paso.',
+        body: [
+          'Base y motor del hero → los colores de Marcus → landing → la plataforma → Espacios sinestésicos → pulido y auditorías. Cada fase se entregó con pruebas de rendimiento, accesibilidad y compatibilidad.',
+          '[Placeholder — Marcus: la historia del proceso — un punto de quiebre, una decisión difícil, lo que aprendiste. 3–5 frases.]',
+        ],
+      },
+    ],
+    credits: {
+      eyebrow: '05 — Créditos',
+      title: 'Créditos',
+      rows: [
+        { role: 'Concepto, mapa sinestésico, música y sonido', name: BRAND.author.name },
+        { role: 'Diseño y desarrollo', name: BRAND.author.name },
+        { role: 'Tipografía', name: 'Geist de Vercel (SIL Open Font License)' },
+      ],
+      built: 'Hecho con Astro, React, TypeScript, WebGL2, la Web Audio API, GSAP, Lenis, three.js, pitchy y Omnitone.',
+      note: '[Placeholder — Marcus: créditos y agradecimientos adicionales (colaboradores, grabaciones, testers).]',
+    },
+    next: { title: 'Vívelo', experience: 'Abrir la plataforma', spaces: 'Entrar a Espacios sinestésicos', press: 'Kit de prensa' },
+  },
+
+  press: {
+    metaTitle: `Kit de prensa — ${BRAND.name}`,
+    metaDescription: `Logos, capturas en alta resolución, descripciones y bio de ${BRAND.name}, una experiencia de cromestesia de ${BRAND.author.name}.`,
+    eyebrow: 'Kit de prensa',
+    title: 'Todo lo que necesitas para escribir sobre Croma.',
+    lede: 'Logos, capturas, descripciones en inglés y español, y una bio breve. De uso libre para cobertura editorial del proyecto.',
+    logos: {
+      title: 'Logos',
+      body: 'SVG y PNG. Usa el logotipo claro sobre fondos oscuros y el oscuro sobre fondos claros; respeta el espacio alrededor del símbolo.',
+      items: [
+        { file: 'croma-lockup-on-black.png', label: 'Logo completo sobre negro (PNG)' },
+        { file: 'croma-lockup-on-white.png', label: 'Logo completo sobre blanco (PNG)' },
+        { file: 'croma-wordmark-light.svg', label: 'Logotipo claro (SVG)' },
+        { file: 'croma-wordmark-dark.svg', label: 'Logotipo oscuro (SVG)' },
+        { file: 'croma-wordmark-light.png', label: 'Logotipo claro (PNG)' },
+        { file: 'croma-wordmark-dark.png', label: 'Logotipo oscuro (PNG)' },
+        { file: 'croma-mark.svg', label: 'Símbolo (SVG, transparente)' },
+        { file: 'croma-mark-on-black.png', label: 'Símbolo sobre negro (PNG)' },
+        { file: 'croma-mark-on-white.png', label: 'Símbolo sobre blanco (PNG)' },
+      ],
+    },
+    screens: {
+      title: 'Capturas',
+      body: 'Capturas en alta resolución (2880 × 1620), generadas desde el sitio en vivo.',
+      items: [
+        { file: '01-hero.jpg', alt: 'El hero: “Hear in color.” sobre ondas de luz de color en negro.' },
+        { file: '02-synesthesia.jpg', alt: 'Una frase grande sobre la cromestesia con palabras clave teñidas con colores de notas.' },
+        { file: '03-keyboard.jpg', alt: 'El teclado de color de doce notas con una onda de la nota que suena.' },
+        { file: '04-how-it-works.jpg', alt: 'Sonido a frecuencia a color: una onda sinusoidal que se vuelve violeta.' },
+        { file: '05-experience.jpg', alt: 'La plataforma: ondas de una melodía tocada en el piano en pantalla.' },
+        { file: '06-spaces.jpg', alt: 'Espacios sinestésicos: un andén de metro en 360° con sonidos como anillos de color.' },
+      ],
+      download: 'Descargar',
+    },
+    descriptions: {
+      title: 'Descripciones',
+      short: 'Corta (50 palabras)',
+      long: 'Larga (200 palabras)',
+      copy: 'Copiar',
+      copied: 'Copiado',
+      words: 'palabras',
+    },
+    bio: {
+      title: `Sobre ${BRAND.author.name}`,
+      body: [
+        `${BRAND.author.name} es físico, músico, ingeniero de audio y desarrollador con cromestesia: percibe el sonido como color.`,
+        '[Placeholder — Marcus: 2–3 frases de bio — formación, trabajo, dónde vives.]',
+      ],
+    },
+    contact: {
+      title: 'Contacto',
+      body: '[Placeholder — Marcus: correo de contacto para prensa.]',
+    },
+    footerLinks: { about: 'Sobre el proyecto', press: 'Prensa' },
+  },
+
   notFound: {
     title: 'Perdido en el silencio.',
     body: 'Esta página no existe, pero el sonido continúa.',
@@ -283,6 +421,7 @@ const es: Dictionary = {
     linkedin: 'LinkedIn',
     portfolio: 'marcusescalona.art',
     typeface: 'Tipografía: Geist de Vercel (SIL Open Font License).',
+    newTab: '(se abre en una pestaña nueva)',
     install: 'Instalar app',
     iosInstall: 'En iPhone o iPad: toca Compartir y luego “Agregar a inicio”.',
     rights: 'Todos los derechos reservados.',

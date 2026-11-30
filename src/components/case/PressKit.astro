@@ -1,0 +1,256 @@
+---
+import Base from '../../layouts/Base.astro';
+import Header from '../Header.astro';
+import Footer from '../Footer.astro';
+import { t, type Locale } from '../../i18n';
+import { ogImagePath } from '../../config/og-routes';
+import { PRESS_DESCRIPTIONS, wordCount } from '../../i18n/press-descriptions';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const dict = t(locale).press;
+const langs = [locale, locale === 'en' ? 'es' : 'en'] as const;
+const langName = { en: 'English', es: 'Español' } as const;
+const isPlaceholder = (p: string) => p.startsWith('[Placeholder');
+---
+
+<Base locale={locale} title={dict.metaTitle} description={dict.metaDescription} path="/press/" ogImage={ogImagePath('press', locale)}>
+  <Header locale={locale} path="/press/" showNav={false} />
+  <main id="main" tabindex="-1" class="press">
+    <div class="container">
+      <header class="press-head">
+        <p class="eyebrow">{dict.eyebrow}</p>
+        <h1 class="press-title">{dict.title}</h1>
+        <p class="press-lede">{dict.lede}</p>
+      </header>
+
+      <section class="press-block" aria-labelledby="logos-title">
+        <h2 id="logos-title" class="press-h2">{dict.logos.title}</h2>
+        <p class="press-note">{dict.logos.body}</p>
+        <ul class="logo-grid" role="list">
+          {
+            dict.logos.items.map((l) => (
+              <li class:list={['logo-card', { light: l.file.includes('dark') || l.file.includes('on-white') }]}>
+                <img src={`/press/brand/${l.file}`} alt="" loading="lazy" decoding="async" width="400" height="200" />
+                <a href={`/press/brand/${l.file}`} download>
+                  {l.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="press-block" aria-labelledby="screens-title">
+        <h2 id="screens-title" class="press-h2">{dict.screens.title}</h2>
+        <p class="press-note">{dict.screens.body}</p>
+        <ul class="screen-grid" role="list">
+          {
+            dict.screens.items.map((s) => (
+              <li>
+                <a href={`/press/screens/${s.file}`} download>
+                  <img src={`/press/brand/thumbs/${s.file}`} alt={s.alt} loading="lazy" decoding="async" width="960" height="540" />
+                  <span>
+                    {dict.screens.download} · {s.file}
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="press-block" aria-labelledby="desc-title">
+        <h2 id="desc-title" class="press-h2">{dict.descriptions.title}</h2>
+        <div class="desc-grid">
+          {
+            langs.map((l) =>
+              (['short', 'long'] as const).map((k) => (
+                <article class="desc" lang={l}>
+                  <header>
+                    <h3>
+                      {k === 'short' ? dict.descriptions.short : dict.descriptions.long} · {langName[l]}
+                    </h3>
+                    <button type="button" class="xp-btn" data-copy data-copied={dict.descriptions.copied} data-label={dict.descriptions.copy}>
+                      {dict.descriptions.copy}
+                    </button>
+                  </header>
+                  <p data-copy-text>{PRESS_DESCRIPTIONS[l][k]}</p>
+                  <p class="desc-count">
+                    {wordCount(PRESS_DESCRIPTIONS[l][k])} {dict.descriptions.words}
+                  </p>
+                </article>
+              )),
+            )
+          }
+        </div>
+      </section>
+
+      <section class="press-block press-two" aria-labelledby="bio-title">
+        <div>
+          <h2 id="bio-title" class="press-h2">{dict.bio.title}</h2>
+          {dict.bio.body.map((p) => <p class:list={['press-text', { placeholder: isPlaceholder(p) }]}>{p}</p>)}
+        </div>
+        <div>
+          <h2 class="press-h2">{dict.contact.title}</h2>
+          <p class:list={['press-text', { placeholder: isPlaceholder(dict.contact.body) }]}>{dict.contact.body}</p>
+        </div>
+      </section>
+    </div>
+  </main>
+  <Footer locale={locale} />
+</Base>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const text = btn.closest('article')?.querySelector('[data-copy-text]')?.textContent ?? '';
+      try {
+        await navigator.clipboard.writeText(text.trim());
+        btn.textContent = btn.dataset.copied ?? 'Copied';
+        setTimeout(() => (btn.textContent = btn.dataset.label ?? 'Copy'), 1600);
+      } catch {
+        /* clipboard blocked: the text stays selectable */
+      }
+    });
+  });
+</script>
+
+<style>
+  .press {
+    padding: calc(var(--header-h) + clamp(48px, 9vh, 110px)) 0 clamp(80px, 12vh, 140px);
+  }
+  .press:focus {
+    outline: none;
+  }
+  .press-title {
+    margin: 18px 0 0;
+    max-width: 16ch;
+    font-size: clamp(2.4rem, 6vw, 5.5rem);
+    font-weight: 500;
+    line-height: 0.98;
+    letter-spacing: -0.05em;
+  }
+  .press-lede {
+    margin: 22px 0 0;
+    max-width: 56ch;
+    color: var(--muted);
+    font-size: clamp(1rem, 1.3vw, 1.2rem);
+  }
+  .press-block {
+    margin-top: clamp(64px, 9vw, 120px);
+    padding-top: 32px;
+    border-top: 1px solid var(--hairline);
+  }
+  .press-h2 {
+    margin: 0;
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    font-weight: 500;
+    letter-spacing: -0.035em;
+  }
+  .press-note,
+  .press-text {
+    margin: 12px 0 0;
+    max-width: 62ch;
+    color: var(--muted);
+  }
+  .placeholder {
+    padding: 14px 16px;
+    border: 1px dashed rgba(255, 255, 255, 0.22);
+    border-radius: 12px;
+    color: var(--subtle);
+  }
+  .logo-grid,
+  .screen-grid {
+    display: grid;
+    gap: 16px;
+    margin: 28px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .logo-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  }
+  .logo-card {
+    display: grid;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid var(--hairline);
+    border-radius: 18px;
+    background: #050505;
+  }
+  .logo-card img {
+    width: 100%;
+    height: 120px;
+    padding: 18px 22px;
+    object-fit: contain;
+    border-radius: 10px;
+    background: #000;
+  }
+  .logo-card.light img {
+    background: #f5f5f7;
+  }
+  .logo-card a,
+  .screen-grid span {
+    color: var(--fg);
+    font-size: 14px;
+    text-decoration: underline;
+    text-decoration-color: rgba(255, 255, 255, 0.3);
+    text-underline-offset: 4px;
+  }
+  .screen-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  }
+  .screen-grid a {
+    display: grid;
+    gap: 10px;
+    color: inherit;
+    text-decoration: none;
+  }
+  .screen-grid img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border: 1px solid var(--hairline);
+    border-radius: 14px;
+  }
+  .desc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+    gap: 16px;
+    margin-top: 28px;
+  }
+  .desc {
+    padding: 22px;
+    border: 1px solid var(--hairline);
+    border-radius: 18px;
+  }
+  .desc header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .desc h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .desc p {
+    margin: 14px 0 0;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .desc .desc-count {
+    color: var(--subtle);
+    font-size: 12px;
+  }
+  .press-two {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+    gap: 40px;
+  }
+</style>

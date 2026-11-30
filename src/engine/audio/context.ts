@@ -15,8 +15,28 @@ export function getAudioContext(): AudioContext {
   return ctx;
 }
 
+type AudioSessionType = 'auto' | 'playback' | 'play-and-record' | 'ambient' | 'transient' | 'transient-solo';
+type NavigatorWithSession = Navigator & { audioSession?: { type: AudioSessionType } };
+
+/**
+ * iOS Safari (16.4+): Web Audio is silenced by the ringer switch unless the
+ * page's audio session is "playback". The mic needs "play-and-record".
+ */
+export function setAudioSession(type: AudioSessionType): void {
+  const session = (navigator as NavigatorWithSession).audioSession;
+  if (session && session.type !== type) {
+    try {
+      session.type = type;
+    } catch {
+      /* unsupported value on this platform */
+    }
+  }
+}
+
 /** Resumes the context (must be called inside a user gesture on iOS). */
 export async function resumeAudio(): Promise<AudioContext> {
+  const session = (navigator as NavigatorWithSession).audioSession;
+  if (session && session.type === 'auto') setAudioSession('playback');
   const c = getAudioContext();
   if (c.state !== 'running') {
     try {

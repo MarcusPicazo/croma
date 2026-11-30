@@ -268,6 +268,144 @@ const en: Dictionary = {
     },
   },
 
+  aboutProject: {
+    metaTitle: `About the project — ${BRAND.name}`,
+    metaDescription: 'Case study: how Croma turns one synesthete’s perception into a real-time WebGL2 and Web Audio experience — concept, engineering, accessibility and privacy.',
+    eyebrow: 'About the project',
+    title: 'A synesthete’s map, made playable.',
+    lede: `${BRAND.name} is built around one authentic source: the colors ${BRAND.author.name} sees when he hears. Everything else — the light engine, the audio analysis, the 360° spaces — exists to let anyone stand inside that perception for a moment.`,
+    facts: [
+      { value: '0 bytes', label: 'of your audio leave your device' },
+      { value: '≤ 3', label: 'bright flashes per second, enforced in code' },
+      { value: '2', label: 'WebGL contexts at most per page, for every canvas' },
+      { value: '0', label: 'graphics libraries in the light engine' },
+    ],
+    sections: [
+      {
+        id: 'concept',
+        eyebrow: '01 — Concept',
+        title: 'An authentic map, not a metaphor.',
+        body: [
+          'Most “sound to color” visualizers invent a palette. Croma does the opposite: a single file holds Marcus’s own map — a color for each of the twelve notes, how octaves deepen or brighten them, and how timbre shifts them. The hero, the keyboard, the platform and the spaces all read from it, so the whole site re-colors itself when the map is refined.',
+          '[Placeholder — Marcus: how you first described your colors, how you documented them for Croma, and what it means to share them. 3–4 sentences.]',
+        ],
+      },
+      {
+        id: 'engineering',
+        eyebrow: '02 — Technical challenge',
+        title: 'Light and sound, in real time, in a browser tab.',
+        body: ['Four systems had to feel like one instrument: a light engine, live audio analysis, synthesis, and immersive 360° playback.'],
+        points: [
+          {
+            title: 'A light engine written from scratch',
+            body: 'ChromaEngine is hand-written WebGL2: a 64-slot ring buffer of “drops”, each drawn as concentric gaussian rings with per-channel radii for chromatic dispersion, crest/trough interference, additive light and soft exponential tone mapping, plus grain and dither so pure black stays black. No allocations per frame; shaders compile asynchronously; resolution adapts if frames slow down; every section canvas shares one offscreen GPU context.',
+          },
+          {
+            title: 'Listening in real time',
+            body: 'Your voice is tracked with the McLeod pitch method on the microphone stream; songs are split into octave bands whose onsets become ripples; the computer keyboard and Web MIDI play a synthesizer built on the Web Audio API — FM bell tone, envelope, filter and a reverb whose impulse response is generated in code.',
+          },
+          {
+            title: 'Sound you can stand inside',
+            body: 'Synesthetic Spaces streams 360° video onto an inverted sphere with three.js, loaded only when you enter. Ambisonic recordings are decoded to binaural audio that turns with your head, and each tagged sound appears in its color exactly where it happens, modulated live by the audio’s own energy.',
+          },
+          {
+            title: 'Fast by design',
+            body: 'Nothing below the fold costs anything at load: GPU contexts, motion libraries and three.js are created on intent. The result scored 100 in all four Lighthouse categories on mobile and desktop in our audits (see the press kit for the method).',
+          },
+        ],
+      },
+      {
+        id: 'access',
+        eyebrow: '03 — Accessibility & privacy',
+        title: 'Made for every way of perceiving.',
+        body: ['An experience about perception has to respect perception: motion sensitivity, photosensitivity, hearing and privacy were design constraints from the first commit.'],
+        points: [
+          { title: 'Privacy by architecture', body: 'Microphone and files are analysed in memory on your device. Nothing is recorded, stored or uploaded, and there are no analytics or tracking cookies.' },
+          { title: 'Photosensitivity', body: 'A notice before every intense experience, and a guard that caps bright flashes at three per second, softening anything beyond.' },
+          { title: 'Reduced motion', body: 'With reduced motion, ripples become slow color fields, particles thin out, smooth scrolling and the gyroscope switch off.' },
+          { title: 'Sound for people who don’t hear it', body: 'Captions describe every sound, its color and where it is relative to your view; notes are announced to screen readers; everything works with a keyboard.' },
+        ],
+      },
+      {
+        id: 'process',
+        eyebrow: '04 — Process',
+        title: 'Built in phases, measured at every step.',
+        body: [
+          'Base and hero engine → Marcus’s colors → landing → the platform → Synesthetic Spaces → polish and audits. Each phase shipped with performance, accessibility and compatibility checks.',
+          '[Placeholder — Marcus: the story of the process — a turning point, a hard decision, what you learned. 3–5 sentences.]',
+        ],
+      },
+    ],
+    credits: {
+      eyebrow: '05 — Credits',
+      title: 'Credits',
+      rows: [
+        { role: 'Concept, synesthetic map, music & sound', name: BRAND.author.name },
+        { role: 'Design & engineering', name: BRAND.author.name },
+        { role: 'Typeface', name: 'Geist by Vercel (SIL Open Font License)' },
+      ],
+      built: 'Built with Astro, React, TypeScript, WebGL2, the Web Audio API, GSAP, Lenis, three.js, pitchy and Omnitone.',
+      note: '[Placeholder — Marcus: additional credits and thanks (collaborators, recordings, testers).]',
+    },
+    next: { title: 'Experience it', experience: 'Open the platform', spaces: 'Enter Synesthetic Spaces', press: 'Press kit' },
+  },
+
+  press: {
+    metaTitle: `Press kit — ${BRAND.name}`,
+    metaDescription: `Logos, high-resolution screenshots, descriptions and bio for ${BRAND.name}, a chromesthesia experience by ${BRAND.author.name}.`,
+    eyebrow: 'Press kit',
+    title: 'Everything you need to write about Croma.',
+    lede: 'Logos, screenshots, descriptions in English and Spanish, and a short bio. Free to use for editorial coverage of the project.',
+    logos: {
+      title: 'Logos',
+      body: 'SVG and PNG. Use the light wordmark on dark backgrounds and the dark one on light backgrounds; keep clear space around the mark.',
+      items: [
+        { file: 'croma-lockup-on-black.png', label: 'Lockup on black (PNG)' },
+        { file: 'croma-lockup-on-white.png', label: 'Lockup on white (PNG)' },
+        { file: 'croma-wordmark-light.svg', label: 'Wordmark, light (SVG)' },
+        { file: 'croma-wordmark-dark.svg', label: 'Wordmark, dark (SVG)' },
+        { file: 'croma-wordmark-light.png', label: 'Wordmark, light (PNG)' },
+        { file: 'croma-wordmark-dark.png', label: 'Wordmark, dark (PNG)' },
+        { file: 'croma-mark.svg', label: 'Mark (SVG, transparent)' },
+        { file: 'croma-mark-on-black.png', label: 'Mark on black (PNG)' },
+        { file: 'croma-mark-on-white.png', label: 'Mark on white (PNG)' },
+      ],
+    },
+    screens: {
+      title: 'Screenshots',
+      body: 'High-resolution captures (2880 × 1620), generated from the live site.',
+      items: [
+        { file: '01-hero.jpg', alt: 'The hero: “Hear in color.” over ripples of colored light on black.' },
+        { file: '02-synesthesia.jpg', alt: 'A large statement about chromesthesia with keywords tinted in note colors.' },
+        { file: '03-keyboard.jpg', alt: 'The twelve-note color keyboard with a ripple for the note being played.' },
+        { file: '04-how-it-works.jpg', alt: 'Sound to frequency to color: a sine wave turning violet.' },
+        { file: '05-experience.jpg', alt: 'The platform: ripples from a melody played on the on-screen piano.' },
+        { file: '06-spaces.jpg', alt: 'Synesthetic Spaces: a 360° metro platform with sounds shown as rings of color.' },
+      ],
+      download: 'Download',
+    },
+    descriptions: {
+      title: 'Descriptions',
+      short: 'Short (50 words)',
+      long: 'Long (200 words)',
+      copy: 'Copy',
+      copied: 'Copied',
+      words: 'words',
+    },
+    bio: {
+      title: `About ${BRAND.author.name}`,
+      body: [
+        `${BRAND.author.name} is a physicist, musician, audio engineer and developer with chromesthesia: he perceives sound as color.`,
+        '[Placeholder — Marcus: 2–3 sentences of bio — background, work, where you are based.]',
+      ],
+    },
+    contact: {
+      title: 'Contact',
+      body: '[Placeholder — Marcus: press contact email.]',
+    },
+    footerLinks: { about: 'About the project', press: 'Press' },
+  },
+
   notFound: {
     title: 'Lost in the silence.',
     body: 'This page doesn’t exist — but the sound goes on.',
@@ -280,6 +418,7 @@ const en: Dictionary = {
     linkedin: 'LinkedIn',
     portfolio: 'marcusescalona.art',
     typeface: 'Typeface: Geist by Vercel (SIL Open Font License).',
+    newTab: '(opens in a new tab)',
     install: 'Install app',
     iosInstall: 'On iPhone or iPad: tap Share, then “Add to Home Screen”.',
     rights: 'All rights reserved.',

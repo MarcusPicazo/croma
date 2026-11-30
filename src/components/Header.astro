@@ -53,9 +53,9 @@ const links = [
                 hreflang={l.code}
                 lang={l.code}
                 aria-current={l.code === locale ? 'page' : undefined}
-                aria-label={l.label}
               >
                 {l.short}
+                <span class="visually-hidden"> — {l.label}</span>
               </a>
             </li>
           ))

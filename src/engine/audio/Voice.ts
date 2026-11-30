@@ -181,6 +181,11 @@ export class Synth {
     if (!opts.force && now - this.lastNoteAt < MIN_INTERVAL) return false;
     this.lastNoteAt = now;
 
+    // Note log for the submission-video recorder (scripts/press/record-video.mjs).
+    // Inert unless that script defines window.__cromaNoteLog.
+    const log = (globalThis as { __cromaNoteLog?: { t: number; f: number; v: number }[] }).__cromaNoteLog;
+    if (log) log.push({ t: performance.now(), f: frequency, v: opts.velocity });
+
     this.voices = this.voices.filter((v) => !v.done);
     while (this.voices.length >= MAX_VOICES) this.voices.shift()!.steal();
     this.voices.push(new Voice(ctx, this.bus, frequency, opts));

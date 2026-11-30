@@ -7,6 +7,7 @@ import SpaceView from './SpaceView.tsx';
 import { BRAND } from '../../config/brand';
 import { localePath, t, type Locale } from '../../i18n';
 import { captionFile } from '../../spaces/scenes';
+import { ogScenePath } from '../../config/og-routes';
 import type { SpaceScene } from '../../spaces/types';
 
 interface Props {
@@ -25,6 +26,7 @@ const path = `/spaces/${scene.slug}/`;
   title={`${scene.meta.title[locale]} — ${BRAND.name}`}
   description={scene.meta.description[locale]}
   path={path}
+  ogImage={ogScenePath(scene.slug, locale)}
 >
   <Header locale={locale} path={path} showNav={false} />
   <main id="main" tabindex="-1" class="sp-main">

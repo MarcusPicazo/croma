@@ -1,5 +1,5 @@
 import { PitchDetector } from 'pitchy';
-import { resumeAudio } from '../engine/audio/context';
+import { resumeAudio, setAudioSession } from '../engine/audio/context';
 
 export type MicError = 'denied' | 'notfound' | 'insecure' | 'unsupported' | 'unknown';
 
@@ -42,6 +42,7 @@ export class MicAnalyser {
     if (!window.isSecureContext) return 'insecure';
     if (!MicAnalyser.isSupported()) return 'unsupported';
     try {
+      setAudioSession('play-and-record'); // iOS: allow capture while playing
       const ctx = await resumeAudio(); // iOS: resume inside the gesture
       this.stream = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
@@ -83,6 +84,7 @@ export class MicAnalyser {
   }
 
   stop(): void {
+    if (this.stream) setAudioSession('playback');
     this.source?.disconnect();
     this.stream?.getTracks().forEach((t) => t.stop());
     this.stream = null;
