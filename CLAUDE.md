@@ -302,7 +302,7 @@ npm run preview   # serve dist/ (service worker active here, not in dev)
 
 ### Open items / notes
 
-- `BRAND.siteUrl` is a placeholder (`https://croma.netlify.app`) — set the real domain
+- `BRAND.siteUrl` = `https://cromamarcus.netlify.app` (live Netlify site, deploys from `main`) — set the final domain when bought
   (canonical, hreflang, sitemap, robots and OG URLs all derive from it).
 - Copy Marcus must write: `story.paragraphs` (3 placeholders) in `i18n/en.ts` + `es.ts`.
   Copy Marcus should review (drafted by Claude): synesthesia statement, story title, how

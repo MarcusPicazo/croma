@@ -46,7 +46,7 @@ export const BRAND = {
   },
 
   /** Production origin, used for canonical URLs and Open Graph. */
-  siteUrl: 'https://croma.netlify.app',
+  siteUrl: 'https://cromamarcus.netlify.app',
 } as const;
 
 export type Brand = typeof BRAND;
