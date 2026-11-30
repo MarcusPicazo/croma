@@ -1,14 +1,16 @@
 ---
 import Base from '../layouts/Base.astro';
 import Header from './Header.astro';
-import Hero from './Hero.astro';
 import Footer from './Footer.astro';
-import Synesthesia from './sections/Synesthesia.astro';
-import Story from './sections/Story.astro';
-import HowItWorks from './sections/HowItWorks.astro';
-import Teaser from './sections/Teaser.astro';
+import Gate from './home/Gate.astro';
+import World from './home/World.astro';
+import ActSilence from './home/ActSilence.astro';
+import ActWorld from './home/ActWorld.astro';
+import ActPhysics from './home/ActPhysics.astro';
+import ActYourTurn from './home/ActYourTurn.astro';
+import Rooms from './home/Rooms.astro';
+import Credits from './home/Credits.astro';
 import Waitlist from './sections/Waitlist.astro';
-import Spaces from './sections/Spaces.astro';
 import type { Locale } from '../i18n';
 
 interface Props {
@@ -17,26 +19,34 @@ interface Props {
 const { locale } = Astro.props;
 ---
 
-<Base locale={locale}>
-  <Header locale={locale} />
-  <main id="main" tabindex="-1">
-    <Hero locale={locale} />
-    <Synesthesia locale={locale} />
-    <Story locale={locale} />
-    <HowItWorks locale={locale} />
-    <Teaser locale={locale} />
-    <Spaces locale={locale} />
-    <Waitlist locale={locale} />
-  </main>
-  <Footer locale={locale} />
+<Base locale={locale} gate>
+  <Gate locale={locale} />
+  <World />
+  <div class="page" data-page>
+    <Header locale={locale} />
+    <main id="main" tabindex="-1" data-home={locale}>
+      <ActSilence locale={locale} />
+      <ActWorld locale={locale} />
+      <ActPhysics locale={locale} />
+      <ActYourTurn locale={locale} />
+      <Rooms locale={locale} />
+      <Waitlist locale={locale} />
+      <Credits locale={locale} />
+    </main>
+    <Footer locale={locale} />
+  </div>
 </Base>
 
 <script>
-  import { initMotion } from '../scripts/motion';
-  initMotion();
+  import { initHome } from '../home/home';
+  initHome();
 </script>
 
 <style>
+  .page {
+    position: relative;
+    z-index: 1;
+  }
   main:focus {
     outline: none;
   }

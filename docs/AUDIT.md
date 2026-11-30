@@ -212,3 +212,35 @@ npm run audit:seo                         # no server needed
 ```
 
 Raw reports: `audit-reports/` (gitignored).
+
+---
+
+## 7. Session 7 — the home as an "obra" (2026-11-30)
+
+The home was rebuilt (gate, liquid-light world, acts, sound). Re-audited:
+
+| Check | Result |
+| --- | --- |
+| `npm run build` | 0 errors · 0 warnings · 0 hints |
+| `npm test` (physics of act III) | 19/19 pass |
+| Lighthouse `/`, `/es/` (mobile + desktop) | **100 / 100 / 100 / 100** all four runs (mobile LCP 0.9 s, TBT ≤ 70 ms, CLS 0) |
+| Lighthouse `/experience/`, `/spaces/`, `/spaces/metro-cdmx/`, `/about-project/`, `/press/` | 99–100 in every category (scene mobile perf 99) |
+| `npm run audit:a11y` | 40 axe runs (now incl. home after the gate and act III slider, with/without reduced motion): **0 violations**; keyboard walk OK |
+| `npm run audit:seo` | no issues |
+| `scripts/audit/devices.mjs` | iPhone, Pixel, iPad, Firefox-like, Safari-like: no overflow, no page errors |
+| Gate flows | iPhone profile (fluid at 1/8 res) and reduced motion (CSS color fields): no errors, acts and cues work |
+
+Fixed during the audit: the world canvas was measured while hidden (1×1 px simulation ⇒ any
+splat flooded the screen); act III spectrum labels inherited the bar's opacity (contrast 4.26:1
+→ fixed); the phone header wrapped "Lista de espera" (now nowrap, icon-only sound button below
+520 px, no nav link below 400 px); press screenshots regenerated for the new home.
+
+How Lighthouse stays at 100 with a WebGL fluid and a synthesized piece: nothing heavy starts
+before intent — GL context, 11 shader programs (one per task, parallel compile) and the offline
+render of the provisional piece (node graphs built in chunks, rendered off the main thread)
+begin on the first pointer/key/wheel event or 3.5 s after load, behind the gate, whose text is
+the LCP. No audio file is requested while `piece.json` / `narration.json` say provisional.
+
+Fluid frame rate can't be measured here (SwiftShader). On real hardware run
+`HEADED=1 npm run audit:perf` (scenarios now include "Home — liquid light" and "Home — act II");
+the engine steps quality down by itself below 45 fps (Jacobi iterations → DPR → resolution → bloom).

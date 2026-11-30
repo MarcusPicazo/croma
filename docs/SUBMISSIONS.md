@@ -179,7 +179,7 @@ Suggested pitch (≈60 words):
 | Video ≈65 s 1080p | `press-output/` (gitignored) | `npm run press:video` (needs ffmpeg); upload unlisted |
 | Logos SVG/PNG | `/press/brand/*` (generated at build) | Light/dark wordmark, mark, lockups |
 | OG images | `/icons/og-*.png` | Per route and per scene, generated at build |
-| Thumbnail (some forms ask 1600×1200 or similar) | **TODO** | Crop from `01-hero.jpg` to the requested size |
+| Thumbnail (some forms ask 1600×1200 or similar) | **TODO** | Crop from `02-silence.jpg` to the requested size |
 
 Sources consulted (2026-11-30): [Webby categories](https://www.webbyawards.com/about/categories/),
 [Webby 2026 winners — Websites and Mobile Sites](https://winners.webbyawards.com/winners/websites-and-mobile-sites),

@@ -284,24 +284,6 @@ html.lenis body {
   }
 }
 
-/* "Coming soon" pill (FeatureCta) — not interactive, so no hover affordance. */
-.cta--soon {
-  background: transparent;
-  color: var(--fg);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  cursor: default;
-}
-.cta--soon:hover {
-  transform: none;
-  box-shadow: none;
-}
-.soon-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #5fe08a;
-  box-shadow: 0 0 10px #5fe08a;
-}
 .link-arrow {
   display: inline-flex;
   align-items: center;
@@ -325,146 +307,158 @@ html.lenis body {
   transform: translateX(3px);
 }
 
-/* ───────────────────────── Note keyboard (React island) ───────────────────────── */
-.kb {
-  --active: #7a5cff;
-  display: grid;
-  gap: 18px;
-}
-.kb__stage {
+/* ───────────────────────── Home: acts ───────────────────────── */
+.act {
   position: relative;
-  overflow: hidden;
-  aspect-ratio: 16 / 10;
-  border: 1px solid var(--hairline);
-  border-radius: 22px;
-  background:
-    radial-gradient(60% 70% at 50% 60%, color-mix(in srgb, var(--active) 14%, transparent), transparent 70%),
-    #000;
-  transition: background 0.6s var(--ease-out);
 }
-.kb__canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-.kb__readout {
-  position: absolute;
-  right: 20px;
-  bottom: 16px;
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  pointer-events: none;
-}
-.kb__note {
-  color: var(--active);
-  font-size: clamp(1.75rem, 3vw, 2.5rem);
-  font-weight: 500;
-  letter-spacing: -0.04em;
-  line-height: 1;
-  text-shadow: 0 0 24px color-mix(in srgb, var(--active) 60%, transparent);
-  transition: color 0.3s var(--ease-out);
-}
-.kb__hex {
-  color: var(--subtle);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.04em;
-}
-.kb__title {
-  position: absolute;
-  left: 20px;
-  top: 16px;
-  margin: 0;
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 500;
-  pointer-events: none;
-}
-.kb__keys {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  height: clamp(120px, 15vw, 180px);
-}
-.kb__key {
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding: 0 0 12px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
-  transition:
-    background-color 0.35s var(--ease-out),
-    box-shadow 0.35s var(--ease-out),
-    border-color 0.35s var(--ease-out);
-}
-.kb__key::after {
-  content: '';
-  position: absolute;
-  left: 18%;
-  right: 18%;
-  bottom: 6px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--key);
-  opacity: 0.9;
-}
-.kb__key--white {
-  grid-row: 1;
-  grid-column: calc(var(--pos) + 1);
-  margin-right: -1px;
-  background: linear-gradient(180deg, #0c0c0e, #111114);
-  border-radius: 0 0 10px 10px;
-}
-.kb__key--black {
-  position: absolute;
-  z-index: 2;
+.act__sticky {
+  position: sticky;
   top: 0;
-  left: calc(var(--pos) * (100% / 7));
-  width: calc(100% / 7 * 0.62);
-  height: 60%;
-  transform: translateX(-50%);
-  background: #000;
-  border-color: rgba(255, 255, 255, 0.18);
-  border-radius: 0 0 8px 8px;
+  height: 100svh;
 }
-.kb__key:hover,
-.kb__key:focus-visible,
-.kb__key.is-lit {
-  background: color-mix(in srgb, var(--key) 22%, #000);
-  border-color: color-mix(in srgb, var(--key) 70%, transparent);
-  box-shadow:
-    0 0 28px -4px color-mix(in srgb, var(--key) 60%, transparent),
-    inset 0 -20px 40px -20px var(--key);
+.act__label {
+  margin-bottom: 18px;
 }
-.kb__key:focus-visible {
-  outline: 2px solid var(--fg);
-  outline-offset: 2px;
-  z-index: 3;
-}
-.kb__label {
-  margin-bottom: 8px;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 500;
-}
-.kb__key--black .kb__label {
-  font-size: 10px;
-}
-.kb__hint {
+.act__title {
   margin: 0;
-  color: var(--subtle);
-  font-size: 13px;
+  max-width: 18ch;
+  font-size: clamp(2.4rem, 6vw, 5.2rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
 }
-@media (max-width: 480px) {
-  .kb__key--black .kb__label {
+.act__body {
+  margin: 18px 0 0;
+  max-width: 40rem;
+  color: var(--muted);
+  font-size: clamp(1rem, 1.3vw, 1.2rem);
+  line-height: 1.55;
+}
+/* Living type: weight follows the music (RMS), tracking tightens to keep the width. */
+.live-type {
+  font-weight: clamp(420, calc(480 + var(--live, 0) * 190), 680);
+  letter-spacing: calc(-0.05em - var(--live, 0) * 0.012em);
+  text-shadow:
+    0 0 calc(var(--live, 0) * 40px) color-mix(in srgb, var(--note-live, #fff) calc(var(--live, 0) * 60%), transparent),
+    0 0 28px rgba(0, 0, 0, 0.45);
+}
+/* Text over the light keeps its contrast: a soft dark halo, invisible on black. */
+.act :is(p, li, dd, dt, figcaption),
+.rooms :is(p, h2) {
+  text-shadow: 0 0 22px rgba(0, 0, 0, 0.6), 0 0 2px rgba(0, 0, 0, 0.5);
+}
+html.no-js .act--world {
+  height: auto;
+}
+html.no-js .act--world .act__sticky {
+  position: relative;
+  height: auto;
+}
+html.no-js .act3__stage {
+  height: auto !important;
+}
+
+/* Page transitions: the color flows into the next page (cross-document View Transitions). */
+@view-transition {
+  navigation: auto;
+}
+::view-transition {
+  background: radial-gradient(circle at var(--flow-x, 50%) var(--flow-y, 50%), var(--flow-color, #7a5cff) 0%, #000 65%);
+}
+::view-transition-old(root) {
+  animation: flow-out 0.5s var(--ease-out) both;
+}
+::view-transition-new(root) {
+  animation: flow-in 0.9s var(--ease-out) both;
+}
+@keyframes flow-out {
+  to {
+    opacity: 0;
+    filter: blur(12px) saturate(140%);
+  }
+}
+@keyframes flow-in {
+  from {
+    clip-path: circle(0% at var(--flow-x, 50%) var(--flow-y, 50%));
+  }
+  to {
+    clip-path: circle(150% at var(--flow-x, 50%) var(--flow-y, 50%));
+  }
+}
+/* Fallback (no cross-document View Transitions): a short color wash. */
+.flow-wash {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--flow-x, 50%) var(--flow-y, 50%), var(--flow-color, #7a5cff) 0%, #000 70%);
+  opacity: 0;
+  transition: opacity 0.32s var(--ease-out);
+}
+.flow-wash.is-on {
+  opacity: 1;
+}
+html[data-flow-in='wash'] body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--flow-x, 50%) var(--flow-y, 50%), var(--flow-color, #7a5cff) 0%, #000 70%);
+  animation: flow-wash-out 0.7s 0.05s var(--ease-out) forwards;
+}
+@keyframes flow-wash-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+  .flow-wash,
+  html[data-flow-in='wash'] body::before {
     display: none;
+  }
+}
+
+/* ───────────────────────── Sound controls (React island) ───────────────────────── */
+.sound-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.volume {
+  width: 64px;
+  accent-color: var(--fg);
+}
+/* Phones: icon-only sound button (its name stays for screen readers), compact volume. */
+@media (max-width: 520px) {
+  .sound-controls {
+    gap: 4px;
+  }
+  .sound-toggle {
+    padding: 0 10px;
+  }
+  .sound-toggle__text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .volume {
+    width: 52px;
+  }
+}
+@media (max-width: 360px) {
+  .volume {
+    width: 40px;
   }
 }
 

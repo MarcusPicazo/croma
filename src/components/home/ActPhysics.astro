@@ -1,0 +1,354 @@
+---
+import { NOTE_COLORS, NOTE_NAMES } from '../../config/synesthesia-map';
+import { t, type Locale } from '../../i18n';
+import { agreement, noteToLight, spectralColor } from '../../physics/light';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const all = t(locale);
+const dict = all.home.act3;
+const fmt = (n: number, d = 1) => new Intl.NumberFormat(locale, { maximumFractionDigits: d, minimumFractionDigits: d }).format(n);
+
+// Every number on this act is computed (and unit-tested) in src/physics/light.ts.
+const notes = NOTE_NAMES.map((name, i) => {
+  const midi = 60 + i;
+  const l = noteToLight(midi);
+  const marcus = NOTE_COLORS[name];
+  const a = agreement(l.color.hex, marcus);
+  return {
+    midi,
+    name: all.notes.names[i]!,
+    label: all.notes.labels[i]!,
+    hz: fmt(l.audible, 2),
+    n: l.n,
+    thz: fmt(l.frequency / 1e12),
+    nm: fmt(l.wavelength),
+    physics: l.color.hex,
+    marcus,
+    hue: Math.round(a.hue),
+    verdict: a.verdict,
+    pos: (l.wavelength - 380) / (750 - 380),
+  };
+});
+const start = 9; // A4
+const s = notes[start]!;
+const stops: string[] = [];
+for (let nm = 380; nm <= 750; nm += 10) stops.push(spectralColor(nm).hex + ' ' + (((nm - 380) / 370) * 100).toFixed(1) + '%');
+const spectrum = 'linear-gradient(90deg, ' + stops.join(', ') + ')';
+const verdicts = dict.verdict;
+---
+
+<section class="act act--physics" id="physics" aria-labelledby="act3-title" data-act="physics">
+  <div class="container act3__intro">
+    <p class="eyebrow act__label">{dict.label}</p>
+    <h2 id="act3-title" class="act__title live-type" data-live-type>{dict.title}</h2>
+    {dict.body.map((p) => <p class="act__body">{p}</p>)}
+  </div>
+
+  <div class="act3__stage" data-act3-stage>
+    <div class="act3__pin">
+      <div class="container act3">
+        <div class="act3__split">
+          <figure class="act3__half">
+            <figcaption class="act3__who">{dict.physics}</figcaption>
+            <div class="act3__swatch" data-swatch="physics" style={`--c: ${s.physics}`}></div>
+            <dl class="act3__data">
+              <div><dt>{dict.light}</dt><dd><span data-f="thz">{s.thz}</span> THz</dd></div>
+              <div><dt>{dict.wavelength}</dt><dd><span data-f="nm">{s.nm}</span> nm</dd></div>
+              <div><dt>{dict.octaves}</dt><dd data-f="n">{s.n}</dd></div>
+            </dl>
+          </figure>
+
+          <div class="act3__middle">
+            <p class="act3__note" data-f="name">{s.name}</p>
+            <p class="act3__hz"><span data-f="hz">{s.hz}</span> Hz</p>
+            <p class="act3__verdict" data-f="verdict" data-v={s.verdict}>{verdicts[s.verdict]}</p>
+            <p class="act3__hue">{dict.hue}: <span data-f="hue">{s.hue}</span>°</p>
+          </div>
+
+          <figure class="act3__half">
+            <figcaption class="act3__who">{dict.marcus}</figcaption>
+            <div class="act3__swatch" data-swatch="marcus" style={`--c: ${s.marcus}`}></div>
+            <dl class="act3__data">
+              <div><dt>sRGB</dt><dd data-f="hex">{s.marcus.toUpperCase()}</dd></div>
+            </dl>
+          </figure>
+        </div>
+
+        <div class="act3__control">
+          <label for="act3-note" class="act3__label">{dict.note}</label>
+          <input
+            id="act3-note"
+            type="range"
+            min="0"
+            max="11"
+            step="1"
+            value={start}
+            aria-valuetext={`${s.label} — ${s.nm} nm`}
+            data-note-slider
+          />
+        </div>
+
+        <div class="act3__spectrum" role="img" aria-label={dict.spectrumLabel} style={`--spectrum: ${spectrum}`}>
+          {notes.map((n, i) => (
+            <span class:list={['act3__mark', { 'is-on': i === start }]} style={`left: ${(n.pos * 100).toFixed(2)}%`} data-mark={i}>
+              {n.name}
+            </span>
+          ))}
+          <span class="act3__nm act3__nm--a" aria-hidden="true">380 nm</span>
+          <span class="act3__nm act3__nm--b" aria-hidden="true">750 nm</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container act3__math">
+    <h3 class="act3__math-title">{dict.formulaLabel}</h3>
+    <div class="act3__eqs">
+      <math display="block">
+        <mrow><msub><mi>f</mi><mi>n</mi></msub><mo>=</mo><mi>f</mi><mo>·</mo><msup><mn>2</mn><mi>n</mi></msup></mrow>
+      </math>
+      <math display="block">
+        <mrow><mi>λ</mi><mo>=</mo><mfrac><mi>c</mi><msub><mi>f</mi><mi>n</mi></msub></mfrac></mrow>
+      </math>
+    </div>
+    <p class="act3__calc" data-calc>
+      <span data-f="hz">{s.hz}</span> Hz × 2<sup data-f="n">{s.n}</sup> = <span data-f="thz">{s.thz}</span> THz
+      <span class="act3__arrow" aria-hidden="true">→</span>
+      λ = <span data-f="nm">{s.nm}</span> nm
+    </p>
+    <p class="act3__foot">{dict.footnote}</p>
+  </div>
+  <p class="visually-hidden" aria-live="polite" data-act3-live></p>
+  <script type="application/json" data-act3-notes set:html={JSON.stringify({ notes, verdicts })} />
+</section>
+
+<style>
+  .act--physics {
+    position: relative;
+    padding-block: clamp(96px, 16vh, 180px) clamp(64px, 10vh, 120px);
+  }
+  .act3__intro {
+    display: grid;
+    gap: 18px;
+  }
+  .act3__intro > *,
+  .act3__math > * {
+    max-width: 46rem;
+  }
+  .act3__stage {
+    position: relative;
+    height: 340svh;
+    margin-top: 48px;
+  }
+  .act3__pin {
+    position: sticky;
+    top: 0;
+    display: grid;
+    align-items: center;
+    height: 100svh;
+    padding-top: var(--header-h);
+  }
+  .act3 {
+    display: grid;
+    gap: clamp(24px, 4vh, 44px);
+  }
+  .act3__split {
+    display: grid;
+    grid-template-columns: 1fr minmax(180px, 0.8fr) 1fr;
+    align-items: center;
+    gap: clamp(16px, 3vw, 48px);
+  }
+  .act3__half {
+    display: grid;
+    justify-items: center;
+    gap: 16px;
+    margin: 0;
+  }
+  .act3__who {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .act3__swatch {
+    width: clamp(96px, 16vw, 210px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 50%, var(--c) 0%, color-mix(in srgb, var(--c) 70%, #000) 58%, transparent 72%);
+    box-shadow: 0 0 80px -10px color-mix(in srgb, var(--c) 70%, transparent);
+    transition:
+      background 0.6s ease,
+      box-shadow 0.6s ease;
+  }
+  .act3__data {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .act3__data div {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    font-size: 14px;
+  }
+  .act3__data dt {
+    color: var(--subtle);
+  }
+  .act3__data dd {
+    margin: 0;
+  }
+  .act3__middle {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    text-align: center;
+  }
+  .act3__middle p {
+    margin: 0;
+  }
+  .act3__note {
+    font-size: clamp(3rem, 8vw, 6.5rem);
+    font-weight: 500;
+    letter-spacing: -0.05em;
+    line-height: 1;
+  }
+  .act3__hz {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .act3__verdict {
+    margin-top: 10px !important;
+    font-size: 18px;
+    font-weight: 500;
+  }
+  .act3__hue {
+    color: var(--subtle);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .act3__control {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 16px;
+    max-width: 560px;
+    width: 100%;
+    margin-inline: auto;
+  }
+  .act3__label {
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .act3__control input {
+    width: 100%;
+    accent-color: var(--fg);
+  }
+  .act3__spectrum {
+    position: relative;
+    height: 10px;
+    margin: 18px 0 30px;
+    border-radius: 6px;
+    background: var(--spectrum);
+  }
+  .act3__mark {
+    position: absolute;
+    top: 16px;
+    transform: translateX(-50%);
+    color: var(--muted);
+    font-size: 11px;
+    white-space: nowrap;
+    transition: color 0.3s ease;
+  }
+  .act3__mark::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: -14px;
+    width: 1px;
+    height: 10px;
+    background: rgba(255, 255, 255, 0.35);
+  }
+  .act3__mark.is-on {
+    color: var(--fg);
+    font-weight: 600;
+  }
+  .act3__mark.is-on::before {
+    top: -20px;
+    height: 22px;
+    background: var(--fg);
+  }
+  .act3__nm {
+    position: absolute;
+    top: -22px;
+    color: var(--muted);
+    font-size: 11px;
+  }
+  .act3__nm--a {
+    left: 0;
+  }
+  .act3__nm--b {
+    right: 0;
+  }
+  .act3__math {
+    display: grid;
+    gap: 18px;
+    margin-top: clamp(48px, 8vh, 96px);
+  }
+  .act3__math-title {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .act3__eqs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 56px;
+    font-size: clamp(1.4rem, 2.4vw, 2rem);
+  }
+  .act3__eqs math {
+    margin: 0;
+    font-family: 'STIX Two Math', 'Cambria Math', 'Latin Modern Math', serif;
+  }
+  .act3__calc {
+    margin: 0;
+    color: var(--fg);
+    font-size: clamp(1rem, 1.6vw, 1.25rem);
+    font-variant-numeric: tabular-nums;
+  }
+  .act3__arrow {
+    margin-inline: 10px;
+    color: var(--subtle);
+  }
+  .act3__foot {
+    margin: 0;
+    max-width: 62ch;
+    color: var(--subtle);
+    font-size: 14px;
+  }
+  @media (max-width: 819px), (max-height: 640px) {
+    .act3__stage {
+      height: auto;
+    }
+    .act3__pin {
+      position: relative;
+      height: auto;
+      padding-block: 24px;
+    }
+    .act3__split {
+      grid-template-columns: 1fr 1fr;
+    }
+    .act3__middle {
+      grid-column: 1 / -1;
+      grid-row: 1;
+    }
+  }
+</style>

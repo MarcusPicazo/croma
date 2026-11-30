@@ -15,7 +15,7 @@ export const getStaticPaths: GetStaticPaths = async () => {
 export const GET: APIRoute = ({ props }) => {
   const { scene, lang } = props as { scene: SpaceScene; lang: 'en' | 'es' };
   const dict = t(lang);
-  const words = { ...dict.spacesPage.caption, noteNames: dict.story.keyboard.noteNames };
+  const words = { ...dict.spacesPage.caption, noteNames: dict.notes.names };
   const body = buildVtt(scene.events, lang, words, scene.meta.initialView.yaw);
   return new Response(body, { headers: { 'Content-Type': 'text/vtt; charset=utf-8' } });
 };

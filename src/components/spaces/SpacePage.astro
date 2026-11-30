@@ -17,7 +17,7 @@ interface Props {
 const { locale, scene } = Astro.props;
 const all = t(locale);
 const dict = all.spacesPage;
-const noteNames = all.story.keyboard.noteNames;
+const noteNames = all.notes.names;
 const path = `/spaces/${scene.slug}/`;
 ---
 

@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "description": "Hear in color \u2014 a synesthesia experience by Marcus Escalona.",
+  "description": "Hear in color — a synesthesia experience by Marcus Escalona.",
   "engines": {
     "node": ">=22.18"
   },
@@ -20,7 +20,8 @@
     "audit:lighthouse": "node scripts/audit/lighthouse.mjs",
     "audit:a11y": "node scripts/audit/a11y.mjs",
     "audit:perf": "node scripts/audit/perf.mjs",
-    "audit:seo": "node scripts/audit/seo.mjs"
+    "audit:seo": "node scripts/audit/seo.mjs",
+    "test": "node --test tests/*.test.ts"
   },
   "dependencies": {
     "@astrojs/react": "^4.4.2",

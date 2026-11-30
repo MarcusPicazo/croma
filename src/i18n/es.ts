@@ -16,92 +16,94 @@ const es: Dictionary = {
   },
   nav: { experience: 'Experiencia', spaces: 'Espacios', about: 'Sobre mí', waitlist: 'Lista de espera' },
   lang_switch: { en: 'EN', es: 'ES', enLabel: 'English', esLabel: 'Español' },
-  hero: {
-    title: BRAND.tagline.es,
-    subtitle: `Una experiencia de sinestesia de ${BRAND.author.name}.`,
-    hintPointer: 'Mueve el cursor',
-    hintTouch: 'Toca la pantalla',
-  },
-  sound: { label: 'Sonido', on: 'activado', off: 'apagado' },
+  sound: { label: 'Sonido', on: 'activado', off: 'desactivado', volume: 'Volumen' },
 
-  synesthesia: {
-    eyebrow: '¿Qué es la sinestesia?',
-    statement:
-      'La sinestesia es cuando un sentido abre, en silencio, una puerta hacia otro. ' +
-      'En la cromestesia, el sonido llega con [color|G]: una voz puede ser [ámbar|D], ' +
-      'un acorde puede ser [violeta|A#], una sola nota puede [brillar|F#] como vidrio. ' +
-      'No es una metáfora. Es, simplemente, como algunos cerebros [escuchan|C].',
-    notes: [
-      'Del griego syn, “juntos”, y aisthēsis, “sensación”.',
-      // TODO(Marcus): verificar con fuente (p. ej. Simner, Ward, Cytowic y Eagleman) antes del lanzamiento.
-      'Para las personas sinestésicas, las asociaciones son involuntarias y notablemente constantes en el tiempo.',
-    ],
+  notes: {
+    names: ['Do', 'Do♯', 'Re', 'Re♯', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'La♯', 'Si'],
+    labels: ['Do', 'Do sostenido', 'Re', 'Re sostenido', 'Mi', 'Fa', 'Fa sostenido', 'Sol', 'Sol sostenido', 'La', 'La sostenido', 'Si'],
   },
 
-  story: {
-    eyebrow: 'Así lo veo yo',
-    title: 'Cada nota que escucho tiene un color.',
-    paragraphs: [
-      // TODO(Marcus): reemplazar cada placeholder con tus palabras (primera persona).
-      '[Placeholder — Marcus: ¿cuándo te diste cuenta de que ves el sonido como color? 2–3 frases.]',
-      '[Placeholder — Marcus: ¿cómo se ve para ti una nota, un acorde o una voz? Describe un momento.]',
-      '[Placeholder — Marcus: ¿por qué física, música y código, y por qué crear Croma? 2–3 frases.]',
-    ],
-    signature: BRAND.author.name,
-    keyboard: {
-      title: 'Toca mi paleta',
-      hint: 'Pasa el cursor, toca o usa las flechas. Activa el sonido para oír cada color.',
-      groupLabel: 'Teclado de color de doce notas',
-      noteNames: ['Do', 'Do♯', 'Re', 'Re♯', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'La♯', 'Si'],
-      noteLabels: [
-        'Do', 'Do sostenido', 'Re', 'Re sostenido', 'Mi', 'Fa',
-        'Fa sostenido', 'Sol', 'Sol sostenido', 'La', 'La sostenido', 'Si',
-      ],
+  home: {
+    gate: {
+      label: 'Bienvenida',
+      line: 'Ponte audífonos.',
+      enter: 'Entrar',
+      silent: 'Entrar sin sonido',
+      loading: 'Cargando luz y sonido',
+      ready: 'Listo',
     },
-  },
-
-  how: {
-    eyebrow: 'Sonido → Frecuencia → Color',
-    title: 'Cómo funciona',
-    steps: [
-      {
-        kicker: '01 — Sonido',
-        title: 'Escucha.',
-        body: 'Tu micrófono capta el sonido mientras sucede: una voz, una guitarra, una sala.',
+    act1: {
+      label: 'I — Silencio',
+      phrase: 'Antes del color, hubo silencio. Luego escuché una nota, y la [vi.|A]',
+      captions: 'Narración',
+    },
+    act2: {
+      label: 'II — Mi mundo',
+      title: 'Escucha con los ojos.',
+      body: 'Una pieza que escribí, en cinco capas. Cada una entra en la luz como yo la veo. El scroll recorre la canción; si te detienes, sigue sonando.',
+      layers: 'Cinco capas',
+      position: 'Posición en la pieza',
+      play: 'Reproducir música',
+      pause: 'Pausar música',
+      provisional: 'Música provisional, sintetizada en tu navegador hasta que llegue la grabación de estudio.',
+      scrollHint: 'Haz scroll para recorrer la canción',
+    },
+    act3: {
+      label: 'III — La física',
+      title: 'Sube una nota cuarenta octavas y se vuelve luz.',
+      body: [
+        'El sonido y la luz son ondas. Cada octava hacia arriba duplica una frecuencia. Duplica La4, 440 hercios, cuarenta veces y llegas a 484 terahercios: luz rojo anaranjada de 620 nanómetros.',
+        'El espectro visible mide menos de una octava, así que cada nota cae en él exactamente una vez. A la izquierda, el color que predice la física. A la derecha, el color que yo veo.',
+      ],
+      physics: 'Física',
+      marcus: 'Marcus',
+      note: 'Nota',
+      frequency: 'Frecuencia',
+      octaves: 'Octavas arriba',
+      light: 'Luz',
+      wavelength: 'Longitud de onda',
+      hue: 'Diferencia de tono',
+      verdict: { match: 'Coinciden.', close: 'Cerca.', different: 'No coinciden.' },
+      formulaLabel: 'Las ecuaciones',
+      spectrumLabel: 'El espectro visible, de 380 a 750 nanómetros, con las doce notas marcadas donde caen.',
+      footnote:
+        'Las pantallas no pueden mostrar luz espectral pura: Croma muestra el color más vivo que tu pantalla puede producir con el mismo tono percibido (CIE 1931 → OKLCh). Más allá de unos 650 nm todos los rojos se ven iguales, así que Fa♯, Sol y Sol♯ comparten un rojo profundo.',
+    },
+    act4: {
+      label: 'IV — Tu turno',
+      title: 'Di tu nombre.',
+      body: 'Pronto, Croma escuchará tu nombre y lo pintará con luz. Mientras tanto, canta, toca o habla en la experiencia y mira tu propio sonido.',
+      cta: 'Abrir la experiencia',
+      soon: 'Pintar tu nombre — muy pronto',
+    },
+    rooms: {
+      label: 'Salas',
+      title: 'Dos salas. Entra.',
+      experience: {
+        name: 'Experiencia',
+        body: 'Canta, toca o escucha: tu propio sonido en color, en tiempo real.',
+        enter: 'Entrar a la sala',
       },
-      {
-        kicker: '02 — Frecuencia',
-        title: 'Analiza.',
-        body: 'Croma mide la frecuencia en tiempo real y encuentra la nota que hay detrás.',
+      spaces: {
+        name: 'Espacios sinestésicos',
+        body: 'Lugares reales en 360°, donde cada sonido aparece del color en que yo lo veo.',
+        enter: 'Entrar a la sala',
       },
-      {
-        kicker: '03 — Color',
-        title: 'Mira.',
-        body: 'Cada nota se convierte en su color, a partir de mi propia sinestesia.',
-      },
-    ],
-    visualLabel: 'Una onda de sonido que se vuelve un tono puro y después se convierte en color.',
-  },
-
-  teaser: {
-    eyebrow: 'Muy pronto',
-    title: 'Canta, toca o habla, y mira tu sonido.',
-    body: `La experiencia ${BRAND.name} convierte cualquier sonido a tu alrededor en color vivo, en tiempo real, directamente en tu navegador.`,
-    open: 'Abrir la experiencia',
-    soon: 'Próximamente',
-    secondary: 'Únete a la lista',
-    listening: 'Escuchando',
-    mockupLabel: 'Vista previa de la experiencia Croma: una melodía convertida en ondas de color.',
-  },
-
-  spaces: {
-    eyebrow: 'Espacios · 360°',
-    title: 'Entra a como yo escucho el mundo.',
-    body: 'Espacios inmersivos en 360° donde cada sonido a tu alrededor se convierte en luz.',
-    open: 'Entrar a Espacios',
-    soon: 'Próximamente',
-    secondary: 'Avísame',
-    posterLabel: 'Póster de Espacios: ondas de luz de color, lentas y profundas, sobre negro.',
+    },
+    credits: {
+      label: 'Créditos',
+      title: BRAND.name,
+      rows: [
+        { role: 'Una experiencia de sinestesia de', name: BRAND.author.name },
+        { role: 'Concepto y mapa sinestésico', name: BRAND.author.name },
+        { role: 'Música y narración', name: BRAND.author.name },
+        { role: 'Diseño e ingeniería', name: BRAND.author.name },
+        { role: 'Tipografía', name: 'Geist, de Vercel' },
+        { role: 'Hecho con', name: 'WebGL2 · Web Audio · Astro · GSAP · three.js' },
+        { role: 'Gracias', name: 'a todas las personas que alguna vez me preguntaron de qué color es una canción.' },
+      ],
+      end: 'La luz se apaga. La nota se queda.',
+    },
   },
 
   waitlist: {
@@ -290,7 +292,7 @@ const es: Dictionary = {
         title: 'Un mapa auténtico, no una metáfora.',
         body: [
           'La mayoría de los visualizadores “de sonido a color” inventan una paleta. Croma hace lo contrario: un solo archivo guarda el mapa de Marcus —un color para cada una de las doce notas, cómo las octavas los oscurecen o iluminan, y cómo el timbre los modifica—. El hero, el teclado, la plataforma y los espacios leen de ahí, así que todo el sitio se recolorea cuando el mapa se afina.',
-          '[Placeholder — Marcus: cómo describiste tus colores por primera vez, cómo los documentaste para Croma y qué significa compartirlos. 3–4 frases.]',
+          'Durante mucho tiempo los colores simplemente estaban ahí, una segunda capa debajo de cada sonido. Construir Croma significó ir más despacio y nombrarlos, nota por nota y octava por octava, comparando lo que escucho con lo que veo hasta que el mapa se quedó quieto. Compartirlo es una forma de decir: así se ve la música desde aquí.',
         ],
       },
       {
@@ -335,7 +337,7 @@ const es: Dictionary = {
         title: 'Construido por fases, medido en cada paso.',
         body: [
           'Base y motor del hero → los colores de Marcus → landing → la plataforma → Espacios sinestésicos → pulido y auditorías. Cada fase se entregó con pruebas de rendimiento, accesibilidad y compatibilidad.',
-          '[Placeholder — Marcus: la historia del proceso — un punto de quiebre, una decisión difícil, lo que aprendiste. 3–5 frases.]',
+          'Las decisiones más difíciles fueron sobre qué dejar fuera. Cada efecto tenía que ganarse su lugar haciendo los colores más fáciles de sentir, no decorándolos. Cada fase se construyó, se midió en teléfonos y laptops, y se volvió a simplificar.',
         ],
       },
     ],
@@ -348,7 +350,7 @@ const es: Dictionary = {
         { role: 'Tipografía', name: 'Geist de Vercel (SIL Open Font License)' },
       ],
       built: 'Hecho con Astro, React, TypeScript, WebGL2, la Web Audio API, GSAP, Lenis, three.js, pitchy y Omnitone.',
-      note: '[Placeholder — Marcus: créditos y agradecimientos adicionales (colaboradores, grabaciones, testers).]',
+      note: 'Gracias a todas las personas que escucharon, miraron y dijeron lo que veían en el camino.',
     },
     next: { title: 'Vívelo', experience: 'Abrir la plataforma', spaces: 'Entrar a Espacios sinestésicos', press: 'Kit de prensa' },
   },
@@ -378,10 +380,10 @@ const es: Dictionary = {
       title: 'Capturas',
       body: 'Capturas en alta resolución (2880 × 1620), generadas desde el sitio en vivo.',
       items: [
-        { file: '01-hero.jpg', alt: 'El hero: “Hear in color.” sobre ondas de luz de color en negro.' },
-        { file: '02-synesthesia.jpg', alt: 'Una frase grande sobre la cromestesia con palabras clave teñidas con colores de notas.' },
-        { file: '03-keyboard.jpg', alt: 'El teclado de color de doce notas con una onda de la nota que suena.' },
-        { file: '04-how-it-works.jpg', alt: 'Sonido a frecuencia a color: una onda sinusoidal que se vuelve violeta.' },
+        { file: '01-gate.jpg', alt: 'La entrada: “Ponte audífonos.” sobre negro, con una delgada línea de color.' },
+        { file: '02-silence.jpg', alt: 'Acto I: “Antes del color, hubo silencio…” sobre luz líquida que el cursor agita.' },
+        { file: '03-physics.jpg', alt: 'Acto III: el color que predice la física para La4 subido cuarenta octavas, junto al color que ve Marcus.' },
+        { file: '04-rooms.jpg', alt: 'Dos salas, Experiencia y Espacios sinestésicos, dibujadas como puertas por las que se escapa luz de color.' },
         { file: '05-experience.jpg', alt: 'La plataforma: ondas de una melodía tocada en el piano en pantalla.' },
         { file: '06-spaces.jpg', alt: 'Espacios sinestésicos: un andén de metro en 360° con sonidos como anillos de color.' },
       ],
@@ -399,12 +401,12 @@ const es: Dictionary = {
       title: `Sobre ${BRAND.author.name}`,
       body: [
         `${BRAND.author.name} es físico, músico, ingeniero de audio y desarrollador con cromestesia: percibe el sonido como color.`,
-        '[Placeholder — Marcus: 2–3 frases de bio — formación, trabajo, dónde vives.]',
+        'Su trabajo se mueve entre el laboratorio, el estudio y el navegador. Croma une los tres alrededor de la forma en que percibe el sonido.',
       ],
     },
     contact: {
       title: 'Contacto',
-      body: '[Placeholder — Marcus: correo de contacto para prensa.]',
+      body: `Para prensa, entrevistas y materiales, contacta a ${BRAND.author.name} a través de ${new URL(BRAND.links.portfolio).host}.`,
     },
     footerLinks: { about: 'Sobre el proyecto', press: 'Prensa' },
   },

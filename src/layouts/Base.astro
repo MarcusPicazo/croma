@@ -15,9 +15,11 @@ interface Props {
   alternates?: boolean;
   /** Per-route Open Graph image (see src/config/og-routes.ts). Defaults to the home image. */
   ogImage?: string;
+  /** Home only: show the "Put on headphones" gate unless already entered this session. */
+  gate?: boolean;
 }
 
-const { locale, path = '/', noindex = false, alternates = true } = Astro.props;
+const { locale, path = '/', noindex = false, alternates = true, gate = false } = Astro.props;
 const dict = t(locale);
 const title = Astro.props.title ?? dict.meta.title;
 const description = Astro.props.description ?? dict.meta.description;
@@ -55,7 +57,37 @@ const jsonLd = {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <script is:inline>document.documentElement.classList.remove('no-js');</script>
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        d.classList.remove('no-js');
+        // Page flow: the color and point the previous page was left from (see src/scripts/page-flow.ts).
+        try {
+          var f = JSON.parse(sessionStorage.getItem('croma:flow') || 'null');
+          sessionStorage.removeItem('croma:flow');
+          if (f && Date.now() - f.t < 4000) {
+            d.style.setProperty('--flow-color', f.color);
+            d.style.setProperty('--flow-x', f.x);
+            d.style.setProperty('--flow-y', f.y);
+            if (f.wash) d.dataset.flowIn = 'wash';
+          }
+        } catch (e) {}
+      })();
+    </script>
+    {
+      gate && (
+        <script is:inline>
+          (function () {
+            var d = document.documentElement;
+            try {
+              d.dataset.gate = sessionStorage.getItem('croma:entered') ? 'skip' : 'show';
+            } catch (e) {
+              d.dataset.gate = 'show';
+            }
+          })();
+        </script>
+      )
+    }
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="author" content={BRAND.author.name} />
@@ -102,7 +134,9 @@ const jsonLd = {
     <slot />
     <script>
       import { registerSW } from 'virtual:pwa-register';
+      import { initPageFlow } from '../scripts/page-flow';
       registerSW({ immediate: true });
+      initPageFlow();
     </script>
   </body>
 </html>

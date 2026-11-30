@@ -1,0 +1,7 @@
+{
+  "$comment": "Act I narration. audio: null ⇒ silent placeholder timed by the captions (no file is requested). When Marcus records it, put the files in public/audio/narration/{en,es}/act1.mp3 and set audio to that path. The WebVTT captions must contain exactly the words of home.act1.phrase (i18n), in order; optional inline <hh:mm:ss.mmm> timestamps give per-word timing.",
+  "act1": {
+    "en": { "audio": null, "captions": "/audio/narration/en/act1.vtt" },
+    "es": { "audio": null, "captions": "/audio/narration/es/act1.vtt" }
+  }
+}

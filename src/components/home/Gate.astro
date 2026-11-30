@@ -1,0 +1,136 @@
+---
+import { NOTE_COLORS, NOTE_NAMES } from '../../config/synesthesia-map';
+import { t, type Locale } from '../../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const dict = t(locale).home.gate;
+// The loading line is drawn with the whole palette, C → B.
+const spectrum = `linear-gradient(90deg, ${NOTE_NAMES.map((n) => NOTE_COLORS[n]).join(', ')})`;
+---
+
+<div class="gate" data-gate role="dialog" aria-modal="true" aria-labelledby="gate-line" style={`--spectrum: ${spectrum}`}>
+  <div class="gate__inner">
+    <svg class="gate__icon" viewBox="0 0 48 48" width="40" height="40" aria-hidden="true" focusable="false">
+      <path d="M8 30v-6a16 16 0 0 1 32 0v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+      <rect x="6" y="28" width="8" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"></rect>
+      <rect x="34" y="28" width="8" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"></rect>
+    </svg>
+    <p id="gate-line" class="gate__line">{dict.line}</p>
+    <div class="gate__actions">
+      <button type="button" class="cta gate__enter" data-gate-enter>{dict.enter}</button>
+      <button type="button" class="gate__silent" data-gate-silent>{dict.silent}</button>
+    </div>
+    <div
+      class="gate__progress"
+      role="progressbar"
+      aria-label={dict.loading}
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+      data-gate-progress
+      data-ready-text={dict.ready}
+    >
+      <span class="gate__fill" data-gate-fill></span>
+    </div>
+  </div>
+</div>
+
+<style>
+  .gate {
+    display: none;
+  }
+  :global(html[data-gate='show']) .gate,
+  :global(html[data-gate='opening']) .gate {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: grid;
+    place-items: center;
+    padding: var(--gutter);
+    background: #000;
+    color: var(--fg);
+    text-align: center;
+  }
+  :global(html[data-gate='show']) {
+    overflow: hidden;
+  }
+  /* Opening: the page appears through a circle that grows from the centre,
+     following the first color as it expands in the fluid behind. */
+  :global(html[data-gate='opening']) .gate {
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent var(--open, 0%), #000 calc(var(--open, 0%) + 18%));
+    mask-image: radial-gradient(circle at 50% 50%, transparent var(--open, 0%), #000 calc(var(--open, 0%) + 18%));
+    pointer-events: none;
+  }
+  .gate__inner {
+    display: grid;
+    justify-items: center;
+    gap: 28px;
+    transition:
+      opacity 0.6s var(--ease-out),
+      transform 0.9s var(--ease-out);
+  }
+  :global(html[data-gate='opening']) .gate__inner {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  .gate__icon {
+    color: var(--muted);
+  }
+  .gate__line {
+    margin: 0;
+    font-size: clamp(1.75rem, 4.6vw, 3.4rem);
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    line-height: 1.05;
+  }
+  .gate__actions {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+  }
+  .gate__enter {
+    min-width: 168px;
+    justify-content: center;
+  }
+  .gate__silent {
+    padding: 12px 16px;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font-size: 14px;
+    text-decoration: underline;
+    text-decoration-color: rgba(255, 255, 255, 0.22);
+    text-underline-offset: 5px;
+    cursor: pointer;
+    transition: color 0.25s var(--ease-out);
+  }
+  .gate__silent:hover {
+    color: var(--fg);
+  }
+  .gate__progress {
+    position: relative;
+    width: min(220px, 60vw);
+    height: 2px;
+    margin-top: 8px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+  }
+  .gate__fill {
+    position: absolute;
+    inset: 0;
+    background: var(--spectrum);
+    transform: scaleX(var(--p, 0));
+    transform-origin: left center;
+    transition: transform 0.5s var(--ease-out);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gate__inner,
+    .gate__fill {
+      transition: none;
+    }
+  }
+</style>

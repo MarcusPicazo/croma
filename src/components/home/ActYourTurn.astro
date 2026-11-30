@@ -1,0 +1,80 @@
+---
+import { localePath, t, type Locale } from '../../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const dict = t(locale).home.act4;
+---
+
+<!-- Entry point for "Say your name" (name painting, a later phase). -->
+<section class="act act--yourturn" id="your-turn" aria-labelledby="act4-title" data-act="yourturn" data-name-entry>
+  <div class="container act4">
+    <p class="eyebrow act__label">{dict.label}</p>
+    <h2 id="act4-title" class="act4__title live-type" data-live-type>{dict.title}</h2>
+    <p class="act__body act4__body">{dict.body}</p>
+    <div class="act4__actions">
+      <a class="cta" href={localePath(locale, '/experience/')}>{dict.cta}<span aria-hidden="true">→</span></a>
+      <p class="act4__soon"><span class="act4__pulse" aria-hidden="true"></span>{dict.soon}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .act--yourturn {
+    display: grid;
+    min-height: 100svh;
+    align-items: center;
+    padding-block: 120px;
+    text-align: center;
+  }
+  .act4 {
+    display: grid;
+    justify-items: center;
+    gap: 22px;
+  }
+  .act4__title {
+    margin: 0;
+    font-size: clamp(3rem, 10vw, 9rem);
+    line-height: 0.95;
+  }
+  .act4__body {
+    max-width: 38rem;
+  }
+  .act4__actions {
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+    margin-top: 12px;
+  }
+  .act4__soon {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .act4__pulse {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--fg);
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.5);
+    animation: act4-pulse 2.4s ease-out infinite;
+  }
+  @keyframes act4-pulse {
+    0% {
+      box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.45);
+    }
+    100% {
+      box-shadow: 0 0 0 14px rgba(255, 255, 255, 0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .act4__pulse {
+      animation: none;
+    }
+  }
+</style>

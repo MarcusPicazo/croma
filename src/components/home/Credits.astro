@@ -1,0 +1,95 @@
+---
+import { t, type Locale } from '../../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const dict = t(locale).home.credits;
+---
+
+<section class="credits" id="credits" aria-labelledby="credits-title" data-act="credits">
+  <div class="credits__pin">
+    <div class="credits__roll" data-credits-roll>
+      <p class="eyebrow">{dict.label}</p>
+      <h2 id="credits-title" class="credits__title">{dict.title}</h2>
+      <dl class="credits__rows">
+        {
+          dict.rows.map((r) => (
+            <div>
+              <dt>{r.role}</dt>
+              <dd>{r.name}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <p class="credits__end">{dict.end}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .credits {
+    position: relative;
+    height: 280svh;
+  }
+  .credits__pin {
+    position: sticky;
+    top: 0;
+    display: grid;
+    place-items: center;
+    height: 100svh;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  }
+  .credits__roll {
+    display: grid;
+    justify-items: center;
+    gap: 28px;
+    padding: 0 var(--gutter);
+    text-align: center;
+    transform: translateY(var(--roll, 0px));
+    will-change: transform;
+  }
+  .credits__title {
+    margin: 0;
+    font-size: clamp(2.4rem, 6vw, 4.5rem);
+    font-weight: 500;
+    letter-spacing: -0.05em;
+  }
+  .credits__rows {
+    display: grid;
+    gap: 26px;
+    margin: 0;
+  }
+  .credits__rows dt {
+    color: var(--muted);
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .credits__rows dd {
+    margin: 6px 0 0;
+    max-width: 30ch;
+    font-size: clamp(1.1rem, 2vw, 1.5rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+  .credits__end {
+    margin: 40px 0 0;
+    color: var(--muted);
+    font-size: clamp(1.1rem, 2vw, 1.4rem);
+  }
+  /* Without motion (or JS) the credits are a normal block. */
+  :global(html:not(.credits-live)) .credits {
+    height: auto;
+    padding-block: 120px;
+  }
+  :global(html:not(.credits-live)) .credits__pin {
+    position: relative;
+    height: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+</style>

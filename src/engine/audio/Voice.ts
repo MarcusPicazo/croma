@@ -134,6 +134,15 @@ function createImpulse(ctx: BaseAudioContext, seconds = 1.4, decay = 3.2): Audio
   return ir;
 }
 
+/**
+ * Optional external output (the home page's mixer bus). When set before the
+ * synth is built, its voices go there instead of the synth's own limiter.
+ */
+let externalOutput: AudioNode | null = null;
+export function routeSynthTo(node: AudioNode | null): void {
+  externalOutput = node;
+}
+
 /** Polyphonic synth (max 8 voices). Create once; call `enable()` from a user gesture. */
 export class Synth {
   private ctx: AudioContext | null = null;
@@ -142,6 +151,9 @@ export class Synth {
   private voices: Voice[] = [];
   private lastNoteAt = -Infinity;
   private enabled = false;
+  private routed = false;
+  /** Global volume (0–1) when the synth drives the speakers itself. */
+  private volume = 1;
 
   static isSupported(): boolean {
     return audioSupported();
@@ -157,10 +169,23 @@ export class Synth {
     if (!this.ctx) this.build();
     const ctx = this.ctx!;
     if (ctx.state !== 'running') await ctx.resume();
-    const now = ctx.currentTime;
-    this.master!.gain.cancelScheduledValues(now);
-    this.master!.gain.setTargetAtTime(MASTER_LEVEL, now, 0.05);
     this.enabled = true;
+    this.applyLevel();
+  }
+
+  /** Global volume 0–1 (ignored when routed to a mixer, which owns the volume). */
+  setVolume(v: number): void {
+    this.volume = Math.max(0, Math.min(1, v));
+    if (this.enabled) this.applyLevel();
+  }
+
+  private applyLevel(): void {
+    const ctx = this.ctx;
+    if (!ctx || !this.master) return;
+    const now = ctx.currentTime;
+    const level = MASTER_LEVEL * (this.routed ? 1 : this.volume * this.volume);
+    this.master.gain.cancelScheduledValues(now);
+    this.master.gain.setTargetAtTime(level, now, 0.05);
   }
 
   async disable(): Promise<void> {
@@ -216,7 +241,12 @@ export class Synth {
 
     bus.connect(master);
     bus.connect(send).connect(reverb).connect(master);
-    master.connect(limiter).connect(ctx.destination);
+    if (externalOutput && externalOutput.context === ctx) {
+      master.connect(externalOutput);
+      this.routed = true;
+    } else {
+      master.connect(limiter).connect(ctx.destination);
+    }
 
     this.ctx = ctx;
     this.master = master;

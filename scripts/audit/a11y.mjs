@@ -66,6 +66,16 @@ for (const reduced of [false, true]) {
     }
   }
   // Interactive states.
+  // Home after the gate ("Enter without sound"), then act III with the slider moved.
+  await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+  await page.click('[data-gate-silent]');
+  await page.waitForSelector('html[data-gate="done"]', { timeout: 30000 });
+  await axe(page, `/ entered${reduced ? ' (rm)' : ''}`);
+  if (!reduced) console.error(`/ entered: ${await keyboardWalk(page, '/ entered')} tab stops`);
+  await page.focus('[data-note-slider]');
+  await page.keyboard.press('ArrowLeft');
+  await page.waitForTimeout(300);
+  await axe(page, `/ act III slider${reduced ? ' (rm)' : ''}`);
   await page.goto(`${BASE}/experience/`, { waitUntil: 'networkidle' });
   await axe(page, `/experience/ notice${reduced ? ' (rm)' : ''}`);
   await page.click('.xp-notice .cta');

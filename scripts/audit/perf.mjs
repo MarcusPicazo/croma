@@ -53,11 +53,12 @@ async function gpu() {
 
 const results = [];
 
-// Hero: continuous cursor movement for 5 s.
+// Home: through the gate, then the cursor in the liquid light for 5 s.
 await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
 const renderer = await gpu();
 await page.mouse.move(300, 500);
-await page.waitForSelector('[data-hero][data-state="live"]', { timeout: 30000 });
+await page.click('[data-gate-enter]');
+await page.waitForSelector('html[data-gate="done"]', { timeout: 60000 });
 await page.waitForTimeout(800);
 await page.evaluate(PROBE);
 const t0 = Date.now();
@@ -65,7 +66,14 @@ for (let i = 0; Date.now() - t0 < 5000; i++) {
   await page.mouse.move(200 + ((i * 23) % 1000), 420 + Math.sin(i / 8) * 180);
   await page.waitForTimeout(16);
 }
-results.push({ scenario: 'Hero (cursor painting)', ...(await page.evaluate(READ)) });
+results.push({ scenario: 'Home — liquid light (cursor)', ...(await page.evaluate(READ)) });
+
+// Home act II: the piece plays, five stems analysed and injected, 6 s.
+await page.evaluate(() => window.scrollTo(0, document.getElementById('my-world').offsetTop + innerHeight));
+await page.waitForTimeout(1000);
+await page.evaluate(PROBE);
+await page.waitForTimeout(6000);
+results.push({ scenario: 'Home — act II (stems → fluid)', ...(await page.evaluate(READ)) });
 
 // Experience: play notes for 5 s.
 await page.goto(`${BASE}/experience/`, { waitUntil: 'networkidle' });

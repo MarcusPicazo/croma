@@ -1,6 +1,6 @@
 /**
  * Submission / social video (≈65 s, 1920×1080, 30 fps, H.264 + AAC):
- * hero ripples → landing scroll → platform (playing) → Synesthetic Spaces → end card.
+ * gate → act I (liquid light) → acts II–III → rooms → platform (playing) → Synesthetic Spaces → credits.
  *
  *   npm run build && npm run preview          # terminal 1
  *   npm run press:video                       # terminal 2 (BASE=http://localhost:4321)
@@ -59,30 +59,31 @@ const hold = async (seconds) => {
   for (let i = 0; i < Math.round(seconds * FPS); i++) await tick();
 };
 
-// ─── 1. Hero: the cursor paints (≈12 s) ───────────────────────────────────
+// ─── 1. The gate and act I: the cursor stirs the liquid light (≈14 s) ───────
 await open(page, `${BASE}/`);
-// The sound toggle hydrates on idle (client:idle) — step the virtual clock until it has.
-await stepUntil(page, 'astro-island[component-url*="SoundToggle"]:not([ssr])');
-await page.click('.sound-toggle'); // sound on (the click is the user gesture)
-await page.mouse.move(300, 640);
-await stepUntil(page, '[data-hero][data-state="live"]');
-await page.clock.runFor(1200);
+await page.mouse.move(960, 700);
+for (let i = 0; i < 400; i++) {
+  // Light and sound load behind the gate (the provisional piece renders in real time).
+  await page.clock.runFor(50);
+  await page.waitForTimeout(30);
+  if ((await page.$eval('[data-gate-progress]', (e) => e.getAttribute('aria-valuenow'))) === '100') break;
+}
+await hold(1.5); // "Put on headphones."
+await page.click('[data-gate-enter]'); // the click is the user gesture (sound on)
+await hold(3);
 await blur(page);
-await hold(1.2);
 {
-  // A slow lemniscate across the screen, then a fast flourish.
-  const total = 10 * FPS;
+  // A slow lemniscate across the screen.
+  const total = 9 * FPS;
   for (let i = 0; i < total; i++) {
     const u = i / total;
     const a = u * Math.PI * 2 * 1.25;
-    const x = 960 + Math.sin(a) * 720;
-    const y = 560 + Math.sin(a * 2) * 220;
-    await page.mouse.move(x, y);
+    await page.mouse.move(960 + Math.sin(a) * 720, 620 + Math.sin(a * 2) * 200);
     await tick();
   }
 }
 
-// ─── 2. Landing scroll (≈20 s) ───────────────────────────────────────────
+// ─── 2. The acts, scrolled (≈20 s) ───────────────────────────────────────
 await page.mouse.move(1500, 540);
 const scrollFor = async (seconds, pxPerFrame) => {
   for (let i = 0; i < Math.round(seconds * FPS); i++) {
@@ -92,19 +93,29 @@ const scrollFor = async (seconds, pxPerFrame) => {
 };
 await scrollFor(1, 12);
 await page.waitForTimeout(800); // motion libraries load (real time) on the first scroll
-await scrollFor(5, 16); // into "What is synesthesia?" (words light up)
-await hold(1);
-await scrollFor(3, 18); // to the story + keyboard
+await scrollFor(6, 30); // act II: the piece and its cues
+await scrollFor(3, 40);
 {
-  const keys = await page.$$('.kb__key');
-  for (const i of [0, 2, 4, 5, 7, 9, 11, 9, 7, 4]) {
-    await keys[i]?.hover();
-    await hold(0.22);
+  // Act III: walk the twelve notes with the slider.
+  await page.evaluate(() => {
+    const stage = document.querySelector('[data-act3-stage]');
+    window.scrollTo(0, stage.getBoundingClientRect().top + window.scrollY + 10);
+  });
+  await hold(0.8);
+  for (let n = 0; n < 12; n++) {
+    await page.$eval('[data-note-slider]', (el, v) => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, String(v));
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }, n);
+    await hold(0.45);
   }
 }
-await scrollFor(6, 22); // pinned "Sound → Frequency → Color"
-await scrollFor(3, 30); // teaser + spaces poster
-await hold(1);
+await page.evaluate(() => document.getElementById('rooms').scrollIntoView());
+await hold(0.6);
+await page.hover('.room >> nth=0');
+await hold(1.4);
+await page.hover('.room >> nth=1');
+await hold(1.6);
 
 // ─── 3. The platform: playing (≈16 s) ────────────────────────────────────
 await open(page, `${BASE}/experience/`);
@@ -154,17 +165,13 @@ await page.click('button:has-text("Synesthesia only")');
 await blur(page);
 await hold(3);
 
-// ─── 5. End card (≈5 s) ──────────────────────────────────────────────────
-await open(page, `${BASE}/`);
+// ─── 5. End card: the credits roll as the light goes out (≈6 s) ─────────
+await open(page, `${BASE}/`); // same session: no gate
 await page.mouse.move(960, 900);
-await stepUntil(page, '[data-hero][data-state="live"]');
-await blur(page);
+await hold(1);
+await page.evaluate(() => window.scrollTo(0, document.getElementById('credits').offsetTop));
 for (let i = 0; i < 5 * FPS; i++) {
-  if (i % 18 === 0) {
-    const x = 300 + ((i * 97) % 1320);
-    await page.mouse.move(x, 820);
-    await page.mouse.move(x + 60, 840);
-  }
+  await page.mouse.wheel(0, 14);
   await tick();
 }
 await browser.close();

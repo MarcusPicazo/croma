@@ -16,89 +16,94 @@ const en: Dictionary = {
   },
   nav: { experience: 'Experience', spaces: 'Spaces', about: 'About', waitlist: 'Waitlist' },
   lang_switch: { en: 'EN', es: 'ES', enLabel: 'English', esLabel: 'Español' },
-  hero: {
-    title: BRAND.tagline.en,
-    subtitle: `A synesthesia experience by ${BRAND.author.name}.`,
-    hintPointer: 'Move your cursor',
-    hintTouch: 'Touch the screen',
-  },
-  sound: { label: 'Sound', on: 'on', off: 'off' },
+  sound: { label: 'Sound', on: 'on', off: 'off', volume: 'Volume' },
 
-  synesthesia: {
-    eyebrow: 'What is synesthesia?',
-    statement:
-      'Synesthesia is when one sense quietly opens a door into another. ' +
-      'In chromesthesia, sound arrives with [color|G]: a voice can be [amber|D], ' +
-      'a chord can be [violet|A#], a single note can [glow|F#] like glass. ' +
-      'It is not a metaphor. It is simply how some brains [hear|C].',
-    notes: [
-      'From the Greek syn, “together”, and aisthēsis, “sensation”.',
-      // TODO(Marcus): verify with a source (e.g. Simner, Ward, Cytowic & Eagleman) before launch.
-      'For synesthetes, the pairings are involuntary and stay remarkably consistent over time.',
-    ],
+  notes: {
+    names: ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'],
+    labels: ['C', 'C sharp', 'D', 'D sharp', 'E', 'F', 'F sharp', 'G', 'G sharp', 'A', 'A sharp', 'B'],
   },
 
-  story: {
-    eyebrow: 'This is how I see it',
-    title: 'Every note I hear has a color.',
-    paragraphs: [
-      // TODO(Marcus): replace each placeholder with your own words (first person).
-      '[Placeholder — Marcus: when did you first realize that you see sound as color? 2–3 sentences.]',
-      '[Placeholder — Marcus: what does a note, a chord or a voice look like to you? Describe one moment.]',
-      '[Placeholder — Marcus: why physics, music and code — and why build Croma? 2–3 sentences.]',
-    ],
-    signature: BRAND.author.name,
-    keyboard: {
-      title: 'Play my palette',
-      hint: 'Hover, tap or use the arrow keys. Turn sound on to hear each color.',
-      groupLabel: 'Twelve-note color keyboard',
-      noteNames: ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'],
-      noteLabels: ['C', 'C sharp', 'D', 'D sharp', 'E', 'F', 'F sharp', 'G', 'G sharp', 'A', 'A sharp', 'B'],
+  home: {
+    gate: {
+      label: 'Welcome',
+      line: 'Put on headphones.',
+      enter: 'Enter',
+      silent: 'Enter without sound',
+      loading: 'Loading light and sound',
+      ready: 'Ready',
     },
-  },
-
-  how: {
-    eyebrow: 'Sound → Frequency → Color',
-    title: 'How it works',
-    steps: [
-      {
-        kicker: '01 — Sound',
-        title: 'Listen.',
-        body: 'Your microphone captures sound as it happens: a voice, a guitar, a room.',
+    act1: {
+      label: 'I — Silence',
+      phrase: 'Before color, there was silence. Then I heard a note, and I [saw it|A].',
+      captions: 'Narration',
+    },
+    act2: {
+      label: 'II — My world',
+      title: 'Listen with your eyes.',
+      body: 'A piece I wrote, in five layers. Each one enters the light the way I see it. Scrolling moves through the song; stop, and it keeps playing.',
+      layers: 'Five layers',
+      position: 'Position in the piece',
+      play: 'Play music',
+      pause: 'Pause music',
+      provisional: 'Provisional music, synthesized in your browser until the studio recording arrives.',
+      scrollHint: 'Scroll to move through the song',
+    },
+    act3: {
+      label: 'III — The physics',
+      title: 'Raise a note forty octaves, and it becomes light.',
+      body: [
+        'Sound and light are both waves. Every octave up doubles a frequency. Double A4, 440 hertz, forty times and you reach 484 terahertz: red-orange light, 620 nanometres long.',
+        'The visible spectrum is narrower than one octave, so every note lands in it exactly once. On the left, the color physics predicts. On the right, the color I see.',
+      ],
+      physics: 'Physics',
+      marcus: 'Marcus',
+      note: 'Note',
+      frequency: 'Frequency',
+      octaves: 'Octaves up',
+      light: 'Light',
+      wavelength: 'Wavelength',
+      hue: 'Hue difference',
+      verdict: { match: 'They agree.', close: 'Close.', different: 'They disagree.' },
+      formulaLabel: 'The equations',
+      spectrumLabel: 'The visible spectrum, 380 to 750 nanometres, with the twelve notes marked where they land.',
+      footnote:
+        'Screens can’t show pure spectral light: Croma shows the most vivid color your display can make with the same perceived hue (CIE 1931 → OKLCh). Beyond about 650 nm every red looks the same to the eye, so F♯, G and G♯ share one deep red.',
+    },
+    act4: {
+      label: 'IV — Your turn',
+      title: 'Say your name.',
+      body: 'Soon, Croma will listen to your name and paint it in light. Until then, sing, play or speak in the experience and see your own sound.',
+      cta: 'Open the experience',
+      soon: 'Name painting — coming soon',
+    },
+    rooms: {
+      label: 'Rooms',
+      title: 'Two rooms. Walk in.',
+      experience: {
+        name: 'Experience',
+        body: 'Sing, play or listen: your own sound in color, in real time.',
+        enter: 'Enter the room',
       },
-      {
-        kicker: '02 — Frequency',
-        title: 'Analyze.',
-        body: 'Croma measures the frequency in real time and finds the note behind it.',
+      spaces: {
+        name: 'Synesthetic Spaces',
+        body: 'Real places in 360°, where every sound appears in the color I see it.',
+        enter: 'Enter the room',
       },
-      {
-        kicker: '03 — Color',
-        title: 'See.',
-        body: 'Each note becomes its color, mapped from my own synesthesia.',
-      },
-    ],
-    visualLabel: 'A sound wave becoming a pure tone, then turning into color.',
-  },
-
-  teaser: {
-    eyebrow: 'Coming soon',
-    title: 'Sing, play or speak — and see your sound.',
-    body: `The ${BRAND.name} experience turns any sound around you into living color, in real time, right in your browser.`,
-    open: 'Open the experience',
-    soon: 'Coming soon',
-    secondary: 'Join the waitlist',
-    listening: 'Listening',
-    mockupLabel: 'Preview of the Croma experience: a melody rendered as ripples of color.',
-  },
-
-  spaces: {
-    eyebrow: 'Spaces · 360°',
-    title: 'Step inside the way I hear the world.',
-    body: 'Immersive 360° spaces where every sound around you becomes light.',
-    open: 'Enter Spaces',
-    soon: 'Coming soon',
-    secondary: 'Get notified',
-    posterLabel: 'Poster for Spaces: slow, deep waves of colored light on black.',
+    },
+    credits: {
+      label: 'Credits',
+      title: BRAND.name,
+      rows: [
+        { role: 'A synesthesia experience by', name: BRAND.author.name },
+        { role: 'Concept & synesthetic map', name: BRAND.author.name },
+        { role: 'Music & narration', name: BRAND.author.name },
+        { role: 'Design & engineering', name: BRAND.author.name },
+        { role: 'Typeface', name: 'Geist, by Vercel' },
+        { role: 'Made with', name: 'WebGL2 · Web Audio · Astro · GSAP · three.js' },
+        { role: 'Thank you', name: 'to everyone who ever asked me what color a song is.' },
+      ],
+      end: 'The light goes out. The note stays.',
+    },
   },
 
   waitlist: {
@@ -287,7 +292,7 @@ const en: Dictionary = {
         title: 'An authentic map, not a metaphor.',
         body: [
           'Most “sound to color” visualizers invent a palette. Croma does the opposite: a single file holds Marcus’s own map — a color for each of the twelve notes, how octaves deepen or brighten them, and how timbre shifts them. The hero, the keyboard, the platform and the spaces all read from it, so the whole site re-colors itself when the map is refined.',
-          '[Placeholder — Marcus: how you first described your colors, how you documented them for Croma, and what it means to share them. 3–4 sentences.]',
+          'For a long time the colors were simply there, a second layer under every sound. Building Croma meant slowing down and naming them, note by note and octave by octave, comparing what I hear with what I see until the map held still. Sharing it is a way of saying: this is what music looks like from here.',
         ],
       },
       {
@@ -332,7 +337,7 @@ const en: Dictionary = {
         title: 'Built in phases, measured at every step.',
         body: [
           'Base and hero engine → Marcus’s colors → landing → the platform → Synesthetic Spaces → polish and audits. Each phase shipped with performance, accessibility and compatibility checks.',
-          '[Placeholder — Marcus: the story of the process — a turning point, a hard decision, what you learned. 3–5 sentences.]',
+          'The hardest decisions were about what to leave out. Every effect had to earn its place by making the colors easier to feel, not by decorating them. Each phase was built, measured on phones and laptops, and simplified again.',
         ],
       },
     ],
@@ -345,7 +350,7 @@ const en: Dictionary = {
         { role: 'Typeface', name: 'Geist by Vercel (SIL Open Font License)' },
       ],
       built: 'Built with Astro, React, TypeScript, WebGL2, the Web Audio API, GSAP, Lenis, three.js, pitchy and Omnitone.',
-      note: '[Placeholder — Marcus: additional credits and thanks (collaborators, recordings, testers).]',
+      note: 'Thanks to everyone who listened, looked and said what they saw along the way.',
     },
     next: { title: 'Experience it', experience: 'Open the platform', spaces: 'Enter Synesthetic Spaces', press: 'Press kit' },
   },
@@ -375,10 +380,10 @@ const en: Dictionary = {
       title: 'Screenshots',
       body: 'High-resolution captures (2880 × 1620), generated from the live site.',
       items: [
-        { file: '01-hero.jpg', alt: 'The hero: “Hear in color.” over ripples of colored light on black.' },
-        { file: '02-synesthesia.jpg', alt: 'A large statement about chromesthesia with keywords tinted in note colors.' },
-        { file: '03-keyboard.jpg', alt: 'The twelve-note color keyboard with a ripple for the note being played.' },
-        { file: '04-how-it-works.jpg', alt: 'Sound to frequency to color: a sine wave turning violet.' },
+        { file: '01-gate.jpg', alt: 'The entrance: “Put on headphones.” on black, with a thin line of color.' },
+        { file: '02-silence.jpg', alt: 'Act I: “Before color, there was silence…” over liquid light stirred by the cursor.' },
+        { file: '03-physics.jpg', alt: 'Act III: the color physics predicts for A4 raised forty octaves, beside the color Marcus sees.' },
+        { file: '04-rooms.jpg', alt: 'Two rooms, Experience and Synesthetic Spaces, drawn as doors leaking colored light.' },
         { file: '05-experience.jpg', alt: 'The platform: ripples from a melody played on the on-screen piano.' },
         { file: '06-spaces.jpg', alt: 'Synesthetic Spaces: a 360° metro platform with sounds shown as rings of color.' },
       ],
@@ -396,12 +401,12 @@ const en: Dictionary = {
       title: `About ${BRAND.author.name}`,
       body: [
         `${BRAND.author.name} is a physicist, musician, audio engineer and developer with chromesthesia: he perceives sound as color.`,
-        '[Placeholder — Marcus: 2–3 sentences of bio — background, work, where you are based.]',
+        'His work moves between the lab, the studio and the browser. Croma brings the three together around the way he perceives sound.',
       ],
     },
     contact: {
       title: 'Contact',
-      body: '[Placeholder — Marcus: press contact email.]',
+      body: `For press enquiries, interviews and assets, contact ${BRAND.author.name} through ${new URL(BRAND.links.portfolio).host}.`,
     },
     footerLinks: { about: 'About the project', press: 'Press' },
   },

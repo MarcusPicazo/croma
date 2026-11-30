@@ -1,0 +1,137 @@
+---
+import { NOTE_COLORS } from '../../config/synesthesia-map';
+import { localePath, t, type Locale } from '../../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const dict = t(locale).home.rooms;
+// Each room has a note (and so a color from Marcus's map): its light leaks under the door.
+const rooms = [
+  { key: 'experience', href: localePath(locale, '/experience/'), note: 'A', midi: 69, ...dict.experience },
+  { key: 'spaces', href: localePath(locale, '/spaces/'), note: 'D#', midi: 63, ...dict.spaces },
+] as const;
+---
+
+<section class="section rooms" id="rooms" aria-labelledby="rooms-title" data-act="rooms">
+  <div class="container">
+    <p class="eyebrow" data-reveal>{dict.label}</p>
+    <h2 id="rooms-title" class="act__title" data-reveal>{dict.title}</h2>
+    <ul class="rooms__list" role="list">
+      {
+        rooms.map((r) => (
+          <li data-reveal>
+            <a class="room" href={r.href} data-room-note={r.midi} style={`--room: ${NOTE_COLORS[r.note]}`}>
+              <span class="room__door" aria-hidden="true">
+                <span class="room__light" />
+              </span>
+              <span class="room__text">
+                <span class="room__name">{r.name}</span>
+                <span class="room__body">{r.body}</span>
+                <span class="room__enter">
+                  {r.enter} <span aria-hidden="true">→</span>
+                </span>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .rooms__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(16px, 2.4vw, 32px);
+    margin: clamp(40px, 6vh, 72px) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .room {
+    position: relative;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    min-height: clamp(380px, 62vh, 640px);
+    padding: clamp(22px, 3vw, 36px);
+    border: 1px solid var(--hairline);
+    border-radius: 28px;
+    background: rgba(0, 0, 0, 0.55);
+    color: var(--fg);
+    text-decoration: none;
+    overflow: hidden;
+    isolation: isolate;
+    transition:
+      border-color 0.5s var(--ease-out),
+      transform 0.6s var(--ease-out);
+  }
+  .room__door {
+    position: absolute;
+    inset: 18% 32% 0;
+    z-index: -1;
+    border-radius: 999px 999px 0 0;
+    border: 1px solid color-mix(in srgb, var(--room) 30%, transparent);
+    border-bottom: 0;
+    background: linear-gradient(180deg, transparent 30%, color-mix(in srgb, var(--room) 10%, transparent));
+    transition:
+      inset 0.9s var(--ease-out),
+      background 0.9s var(--ease-out);
+  }
+  .room__light {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 140%;
+    height: 40%;
+    transform: translateX(-50%);
+    background: radial-gradient(50% 100% at 50% 100%, color-mix(in srgb, var(--room) 55%, transparent), transparent 70%);
+    opacity: 0.5;
+    transition:
+      opacity 0.9s var(--ease-out),
+      height 0.9s var(--ease-out);
+  }
+  .room:hover,
+  .room:focus-visible {
+    border-color: color-mix(in srgb, var(--room) 55%, transparent);
+  }
+  .room:hover .room__door,
+  .room:focus-visible .room__door {
+    inset: 10% 22% 0;
+    background: linear-gradient(180deg, transparent 10%, color-mix(in srgb, var(--room) 22%, transparent));
+  }
+  .room:hover .room__light,
+  .room:focus-visible .room__light {
+    opacity: 1;
+    height: 70%;
+  }
+  .room__text {
+    grid-row: 2;
+    display: grid;
+    gap: 10px;
+  }
+  .room__name {
+    font-size: clamp(1.8rem, 3.6vw, 3rem);
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    line-height: 1;
+  }
+  .room__body {
+    max-width: 30ch;
+    color: var(--muted);
+  }
+  .room__enter {
+    margin-top: 8px;
+    font-size: 15px;
+    font-weight: 500;
+  }
+  @media (max-width: 819px) {
+    .rooms__list {
+      grid-template-columns: 1fr;
+    }
+    .room {
+      min-height: 360px;
+    }
+  }
+</style>

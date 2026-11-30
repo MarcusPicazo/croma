@@ -23,6 +23,16 @@ async function shot(page, name) {
   console.log('✓', name);
 }
 
+/** Loads light and sound behind the gate (OfflineAudioContext renders in real time). */
+async function passGateLoading(page) {
+  await page.mouse.move(720, 600);
+  for (let i = 0; i < 400; i++) {
+    await advance(page, 50);
+    await page.waitForTimeout(30);
+    if ((await page.$eval('[data-gate-progress]', (e) => e.getAttribute('aria-valuenow'))) === '100') return;
+  }
+}
+
 async function scrollTo(page, id, extraVh = 0) {
   await page.evaluate(
     ({ id, extraVh }) => {
@@ -40,51 +50,44 @@ const ctx = await browser.newContext({ viewport: { width: 1440, height: 810 }, d
 const page = await ctx.newPage();
 await installVirtualClock(page);
 
-// 01 — Hero with a trail of ripples.
+// 01 — The gate: "Put on headphones.", the line of color full.
 await open(page, `${BASE}/`);
-await page.mouse.move(240, 600);
-await stepUntil(page, '[data-hero][data-state="live"]');
-await advance(page, 1500);
-await sweep(page, [
-  [240, 600],
-  [480, 470],
-  [720, 560],
-  [980, 430],
-  [1220, 540],
-], { steps: 16 });
-await advance(page, 500);
-await shot(page, '01-hero.jpg');
+await passGateLoading(page);
+await shot(page, '01-gate.jpg');
 
-// Motion (GSAP/Lenis) boots on the first scroll.
-await page.mouse.wheel(0, 120);
-await advance(page, 800);
-await page.waitForTimeout(800); // dynamic imports resolve in real time
-await advance(page, 400);
-
-// 02 — "What is synesthesia?" with words lit.
-await page.evaluate(() => {
-  // Statement just below the header: shows the word-by-word reveal in progress.
-  const el = document.querySelector('[data-words]');
-  window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 110);
-});
+// 02 — Act I: the phrase lit, liquid light pushed by the cursor.
+await page.click('[data-gate-silent]');
 await advance(page, 2400);
-await shot(page, '02-synesthesia.jpg');
+await page.evaluate(() => document.querySelectorAll('[data-phrase] .w').forEach((w) => w.classList.add('is-lit')));
+await advance(page, 600);
+await sweep(page, [
+  [240, 620],
+  [520, 520],
+  [820, 640],
+  [1100, 500],
+  [1300, 600],
+], { steps: 20 });
+await advance(page, 900);
+await shot(page, '02-silence.jpg');
 
-// 03 — Story + twelve-note keyboard with ripples.
-await scrollTo(page, 'about', 0);
-await advance(page, 800);
-const keys = await page.$$('.kb__key');
-for (const i of [0, 4, 7, 9, 11]) {
-  await keys[i]?.hover();
-  await advance(page, 140);
-}
-await advance(page, 300);
-await shot(page, '03-keyboard.jpg');
+// 03 — Act III: physics vs. Marcus for A4 (slider), light on both halves.
+await page.evaluate(() => {
+  const stage = document.querySelector('[data-act3-stage]');
+  window.scrollTo(0, stage.getBoundingClientRect().top + window.scrollY + window.innerHeight * 2.5);
+});
+await advance(page, 600);
+await page.$eval('[data-note-slider]', (el) => {
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, '9');
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+});
+await advance(page, 1400);
+await shot(page, '03-physics.jpg');
 
-// 04 — How it works, last step (color).
-await scrollTo(page, 'how', 1.75);
-await advance(page, 1200);
-await shot(page, '04-how-it-works.jpg');
+// 04 — The rooms: two doors leaking their colors.
+await scrollTo(page, 'rooms', 0.1);
+await page.hover('.room >> nth=1');
+await advance(page, 1600);
+await shot(page, '04-rooms.jpg');
 
 // 05 — Platform: a melody on the on-screen piano.
 await open(page, `${BASE}/experience/`);
@@ -117,14 +120,14 @@ await advance(page, 1800);
 await shot(page, '06-spaces.jpg');
 
 // PWA manifest screenshots (install UI on Android/desktop): wide 16:9 + narrow.
-await sharp(`${OUT}01-hero.jpg`).resize(1280, 720).jpeg({ quality: 82 }).toFile(`${OUT}manifest-wide.jpg`);
+await sharp(`${OUT}02-silence.jpg`).resize(1280, 720).jpeg({ quality: 82 }).toFile(`${OUT}manifest-wide.jpg`);
 const phone = await browser.newContext({ ...devices['iPhone 13'] });
 const mp = await phone.newPage();
 await installVirtualClock(mp);
 await open(mp, `${BASE}/`);
-await mp.touchscreen.tap(195, 560);
-await stepUntil(mp, '[data-hero][data-state="live"]');
-await advance(mp, 1400);
+await passGateLoading(mp);
+await mp.tap('[data-gate-silent]');
+await advance(mp, 2400);
 for (const [x, y] of [
   [70, 520],
   [150, 600],

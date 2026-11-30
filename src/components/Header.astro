@@ -1,7 +1,7 @@
 ---
 import { BRAND } from '../config/brand';
 import { localePath, t, type Locale } from '../i18n';
-import SoundToggle from './SoundToggle.tsx';
+import SoundControls from './SoundControls.tsx';
 
 interface Props {
   locale: Locale;
@@ -18,10 +18,10 @@ const langs = [
   { code: 'es', short: dict.lang_switch.es, label: dict.lang_switch.esLabel },
 ] as const;
 const links = [
-  { href: '#experience', label: dict.nav.experience, desktopOnly: true },
-  { href: '#spaces', label: dict.nav.spaces, desktopOnly: true },
-  { href: '#about', label: dict.nav.about, desktopOnly: true },
-  { href: '#waitlist', label: dict.nav.waitlist, desktopOnly: false },
+  { href: localePath(locale, '/experience/'), label: dict.nav.experience, desktopOnly: true },
+  { href: localePath(locale, '/spaces/'), label: dict.nav.spaces, desktopOnly: true },
+  { href: localePath(locale, '/about-project/'), label: dict.nav.about, desktopOnly: true },
+  { href: `${home}#waitlist`, label: dict.nav.waitlist, desktopOnly: false },
 ];
 ---
 
@@ -34,7 +34,7 @@ const links = [
           <ul>
             {links.map((l) => (
               <li class:list={{ 'desktop-only': l.desktopOnly }}>
-                <a href={`${home}${l.href}`} data-anchor={l.href}>
+                <a href={l.href}>
                   {l.label}
                 </a>
               </li>
@@ -62,7 +62,7 @@ const links = [
         }
       </ul>
     </nav>
-    <SoundToggle client:idle label={dict.sound.label} onText={dict.sound.on} offText={dict.sound.off} />
+    <SoundControls client:idle label={dict.sound.label} onText={dict.sound.on} offText={dict.sound.off} volumeLabel={dict.sound.volume} />
   </div>
 </header>
 
@@ -143,6 +143,7 @@ const links = [
     font-size: 13px;
     font-weight: 500;
     text-decoration: none;
+    white-space: nowrap;
     transition: color 0.25s var(--ease-out);
   }
   .links a:hover,
@@ -155,6 +156,12 @@ const links = [
   }
   @media (max-width: 819px) {
     .desktop-only {
+      display: none;
+    }
+  }
+  /* Smallest phones: logo, language and sound only (the waitlist is on the page). */
+  @media (max-width: 399px) {
+    .links {
       display: none;
     }
   }

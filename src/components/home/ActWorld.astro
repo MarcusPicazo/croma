@@ -1,0 +1,217 @@
+---
+import { PIECE } from '../../audio/piece-config';
+import { STEM_KINDS, STEM_STYLES } from '../../config/sound-colors';
+import { t, type Locale } from '../../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const dict = t(locale).home.act2;
+const cues = PIECE.cues.map((c) => ({ time: c.time, text: locale === 'es' ? c.text_es : c.text_en }));
+---
+
+<section class="act act--world" id="my-world" aria-labelledby="act2-title" data-act="world">
+  <div class="act__sticky">
+    <div class="container act2">
+      <div class="act2__head">
+        <p class="eyebrow act__label">{dict.label}</p>
+        <h2 id="act2-title" class="act__title live-type" data-live-type>{dict.title}</h2>
+        <p class="act__body">{dict.body}</p>
+      </div>
+
+      <ol class="act2__cues" data-cues>
+        {cues.map((c) => <li data-time={c.time}>{c.text}</li>)}
+      </ol>
+
+      <div class="act2__foot">
+        <div class="act2__transport">
+          <button type="button" class="act2__toggle" data-piece-toggle data-play={dict.play} data-pause={dict.pause} hidden>
+            <span class="act2__icon" aria-hidden="true"></span>
+            <span data-piece-label>{dict.play}</span>
+          </button>
+          <div
+            class="act2__timeline"
+            role="progressbar"
+            aria-label={dict.position}
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+            data-piece-progress
+          >
+            <span class="act2__played" data-piece-played></span>
+            <span class="act2__target" data-piece-target></span>
+          </div>
+          <p class="act2__hint">{dict.scrollHint}</p>
+        </div>
+        <div class="act2__layers">
+          <p class="act2__layers-title" id="act2-layers">{dict.layers}</p>
+          <ul aria-labelledby="act2-layers">
+            {
+              STEM_KINDS.map((k) => (
+                <li>
+                  <span class="act2__dot" data-stem-dot={k} aria-hidden="true" />
+                  {STEM_STYLES[k].name[locale]}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        {PIECE.provisional && <p class="act2__note">{dict.provisional}</p>}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .act--world {
+    position: relative;
+    height: 640svh;
+  }
+  .act2 {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    height: 100%;
+    padding-block: calc(var(--header-h) + 32px) 32px;
+    gap: 24px;
+  }
+  .act2__head {
+    max-width: 40rem;
+  }
+  .act2__cues {
+    position: relative;
+    display: grid;
+    align-content: center;
+    gap: 18px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .act2__cues li {
+    max-width: 22ch;
+    font-size: clamp(1.6rem, 4.2vw, 3.6rem);
+    font-weight: 500;
+    line-height: 1.06;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+  /* Live: one cue at a time, crossfading in place. */
+  :global(.act--world.is-live) .act2__cues li {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(6px);
+    transition:
+      opacity 1.2s var(--ease-out),
+      transform 1.6s var(--ease-out),
+      filter 1.2s var(--ease-out);
+  }
+  :global(.act--world.is-live) .act2__cues li[data-active] {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  .act2__foot {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 16px 40px;
+  }
+  .act2__transport {
+    display: grid;
+    gap: 10px;
+    max-width: 520px;
+  }
+  .act2__toggle {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 40px;
+    padding: 0 16px 0 12px;
+    border: 1px solid var(--hairline);
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.35);
+    color: var(--fg);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .act2__icon {
+    width: 10px;
+    height: 12px;
+    background: currentColor;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+  .act2__toggle[data-state='playing'] .act2__icon {
+    clip-path: polygon(0 0, 35% 0, 35% 100%, 0 100%, 0 0, 65% 0, 100% 0, 100% 100%, 65% 100%, 65% 0);
+  }
+  .act2__timeline {
+    position: relative;
+    height: 2px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.12);
+  }
+  .act2__played {
+    position: absolute;
+    inset: 0;
+    background: var(--fg);
+    transform: scaleX(var(--played, 0));
+    transform-origin: left;
+  }
+  .act2__target {
+    position: absolute;
+    top: -3px;
+    left: calc(var(--target, 0) * 100%);
+    width: 2px;
+    height: 8px;
+    margin-left: -1px;
+    border-radius: 1px;
+    background: var(--muted);
+  }
+  .act2__hint,
+  .act2__note {
+    margin: 0;
+    color: var(--subtle);
+    font-size: 13px;
+  }
+  .act2__note {
+    grid-column: 1 / -1;
+  }
+  .act2__layers ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .act2__layers li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .act2__layers-title {
+    margin: 0 0 8px;
+    color: var(--subtle);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .act2__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--dot, #333);
+    box-shadow: 0 0 10px var(--dot, transparent);
+    transform: scale(calc(0.7 + var(--lvl, 0) * 1.2));
+    transition: background-color 0.4s ease;
+  }
+  @media (max-width: 819px) {
+    .act2__foot {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

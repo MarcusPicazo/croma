@@ -20,60 +20,17 @@ export interface Dictionary {
   };
   nav: { experience: string; spaces: string; about: string; waitlist: string };
   lang_switch: { en: string; es: string; enLabel: string; esLabel: string };
-  hero: { title: string; subtitle: string; hintPointer: string; hintTouch: string };
-  sound: { label: string; on: string; off: string };
+  sound: { label: string; on: string; off: string; volume: string };
 
-  synesthesia: {
-    eyebrow: string;
-    /** Word-by-word reveal. Keywords use the [word|NOTE] convention. */
-    statement: RichText;
-    notes: string[];
+  /** Note names shared by the platform, Spaces captions and act III. */
+  notes: {
+    /** 12 display names, C → B (EN letters, ES solfège). */
+    names: string[];
+    /** Accessible names, C → B. */
+    labels: string[];
   };
 
-  story: {
-    eyebrow: string;
-    title: string;
-    /** First-person story. PLACEHOLDERS — Marcus writes these. */
-    paragraphs: string[];
-    signature: string;
-    keyboard: {
-      title: string;
-      hint: string;
-      groupLabel: string;
-      /** 12 display names, C → B (EN letters, ES solfège). */
-      noteNames: string[];
-      /** Accessible names, C → B. */
-      noteLabels: string[];
-    };
-  };
-
-  how: {
-    eyebrow: string;
-    title: string;
-    steps: { kicker: string; title: string; body: string }[];
-    visualLabel: string;
-  };
-
-  teaser: {
-    eyebrow: string;
-    title: string;
-    body: string;
-    open: string;
-    soon: string;
-    secondary: string;
-    listening: string;
-    mockupLabel: string;
-  };
-
-  spaces: {
-    eyebrow: string;
-    title: string;
-    body: string;
-    open: string;
-    soon: string;
-    secondary: string;
-    posterLabel: string;
-  };
+  home: HomeDict;
 
   waitlist: {
     eyebrow: string;
@@ -118,6 +75,53 @@ export interface Dictionary {
     iosInstall: string;
     rights: string;
   };
+}
+
+/** The home page: a narrative in acts. */
+export interface HomeDict {
+  gate: { label: string; line: string; enter: string; silent: string; loading: string; ready: string };
+  act1: {
+    label: string;
+    /** Spoken by Marcus (narration) and revealed word by word. [word|NOTE] keywords allowed. */
+    phrase: RichText;
+    captions: string;
+  };
+  act2: {
+    label: string;
+    title: string;
+    body: string;
+    layers: string;
+    position: string;
+    play: string;
+    pause: string;
+    provisional: string;
+    scrollHint: string;
+  };
+  act3: {
+    label: string;
+    title: string;
+    body: string[];
+    physics: string;
+    marcus: string;
+    note: string;
+    frequency: string;
+    octaves: string;
+    light: string;
+    wavelength: string;
+    hue: string;
+    verdict: { match: string; close: string; different: string };
+    formulaLabel: string;
+    spectrumLabel: string;
+    footnote: string;
+  };
+  act4: { label: string; title: string; body: string; cta: string; soon: string };
+  rooms: {
+    label: string;
+    title: string;
+    experience: { name: string; body: string; enter: string };
+    spaces: { name: string; body: string; enter: string };
+  };
+  credits: { label: string; title: string; rows: { role: string; name: string }[]; end: string };
 }
 
 /** Copy for /experience. `{x}` tokens are interpolated at runtime. */

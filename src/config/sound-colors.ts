@@ -115,3 +115,77 @@ export const BAND_COLORS: Record<SoundBand, string> = {
   mid: '#b8743a',
   high: '#e6f0ff',
 };
+
+/* ─────────────────────────── Home: the piece's stems ─────────────────────────── */
+
+/**
+ * The five stems of Marcus's piece (home, act II). Each one is analysed live
+ * (RMS, onsets, pitch) and injects light into the fluid world in its own way.
+ * Color always comes from the synesthesia map (the detected note, or the last
+ * note heard); these styles only decide *how* the light enters. PROVISIONAL —
+ * tune them by ear and eye once the real stems exist.
+ */
+export const STEM_KINDS = ['bass', 'voice', 'keys', 'percussion', 'pads'] as const;
+export type StemKind = (typeof STEM_KINDS)[number];
+
+/**
+ * pool   — large, slow, deep stains rising from the bottom (bass)
+ * ribbon — silky continuous ribbons that follow the melody (voice)
+ * drop   — crisp drops with one ring accent (keys / piano)
+ * spark  — brief sparks and small bursts of particles (percussion)
+ * mist   — wide, soft haze (pads)
+ */
+export type InkShape = 'pool' | 'ribbon' | 'drop' | 'spark' | 'mist';
+
+export interface StemStyle {
+  shape: InkShape;
+  /** Detect pitch on this stem (pitchy) to choose the color; otherwise use the last note heard. */
+  pitched: boolean;
+  /** Octave assumed for color when the pitch is unknown. */
+  octave: number;
+  /** Ink radius (CSS px at 1440 px wide; scales with the viewport). */
+  radius: number;
+  /** Ink amount per injection (linear light). */
+  intensity: number;
+  /** Velocity given to the flow (CSS px/s). */
+  force: number;
+  /** Extra mix toward white (0–1): sparks read as hot light. */
+  whiten: number;
+  /** Silence gate (dBFS RMS). */
+  gate: number;
+  /** Onset: current energy / slow average above this ratio triggers. */
+  onset: number;
+  /** Minimum seconds between injections (continuous shapes) or onsets. */
+  interval: number;
+  /** Stereo position in the provisional mix (−1 … 1). */
+  pan: number;
+  name: { en: string; es: string };
+}
+
+export const STEM_STYLES: Record<StemKind, StemStyle> = {
+  bass: {
+    shape: 'pool', pitched: true, octave: 2, radius: 220, intensity: 0.17, force: 140,
+    whiten: 0, gate: -46, onset: 1.5, interval: 0.45, pan: 0,
+    name: { en: 'Bass', es: 'Bajo' },
+  },
+  voice: {
+    shape: 'ribbon', pitched: true, octave: 4, radius: 28, intensity: 0.035, force: 240,
+    whiten: 0.05, gate: -44, onset: 1.4, interval: 1 / 30, pan: 0,
+    name: { en: 'Voice', es: 'Voz' },
+  },
+  keys: {
+    shape: 'drop', pitched: true, octave: 5, radius: 36, intensity: 0.26, force: 60,
+    whiten: 0.04, gate: -44, onset: 1.35, interval: 0.09, pan: 0.25,
+    name: { en: 'Keys', es: 'Teclas' },
+  },
+  percussion: {
+    shape: 'spark', pitched: false, octave: 6, radius: 12, intensity: 0.38, force: 520,
+    whiten: 0.45, gate: -42, onset: 1.6, interval: 0.07, pan: -0.15,
+    name: { en: 'Percussion', es: 'Percusión' },
+  },
+  pads: {
+    shape: 'mist', pitched: true, octave: 3, radius: 380, intensity: 0.026, force: 24,
+    whiten: 0, gate: -48, onset: 2, interval: 0.6, pan: 0,
+    name: { en: 'Pads', es: 'Pads' },
+  },
+};

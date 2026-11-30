@@ -1,0 +1,25 @@
+{
+  "$comment": "Act II — Marcus's piece. While \"provisional\" is true the stems are synthesized in the browser (src/audio/provisional-piece.ts) and no audio files are requested. When the real stems exist in public/audio/piece/, set provisional to false, set duration (s) and re-time the cues.",
+  "title": "Provisional piece (synthesized)",
+  "provisional": true,
+  "duration": 120,
+  "bpm": 84,
+  "key": "A minor",
+  "firstNote": { "note": "A", "octave": 4 },
+  "lastNote": { "note": "A", "octave": 3 },
+  "stems": {
+    "bass": "/audio/piece/bass.mp3",
+    "voice": "/audio/piece/voice.mp3",
+    "keys": "/audio/piece/keys.mp3",
+    "percussion": "/audio/piece/percussion.mp3",
+    "pads": "/audio/piece/pads.mp3"
+  },
+  "cues": [
+    { "time": 1.0, "text_en": "This is what I hear.", "text_es": "Esto es lo que escucho." },
+    { "time": 11.4, "text_en": "Every note arrives with its own color.", "text_es": "Cada nota llega con su propio color." },
+    { "time": 34.3, "text_en": "A voice is never one color. It moves.", "text_es": "Una voz nunca es un solo color. Se mueve." },
+    { "time": 57.1, "text_en": "Some chords feel like a room getting darker.", "text_es": "Algunos acordes se sienten como un cuarto que se oscurece." },
+    { "time": 80.0, "text_en": "When everything plays at once, it becomes weather.", "text_es": "Cuando todo suena a la vez, se vuelve clima." },
+    { "time": 102.9, "text_en": "And then, one note stays.", "text_es": "Y luego, una nota se queda." }
+  ]
+}
