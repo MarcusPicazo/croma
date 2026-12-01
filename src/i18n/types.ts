@@ -114,7 +114,7 @@ export interface HomeDict {
     spectrumLabel: string;
     footnote: string;
   };
-  act4: { label: string; title: string; body: string; cta: string; soon: string };
+  act4: NameActDict;
   rooms: {
     label: string;
     title: string;
@@ -122,6 +122,46 @@ export interface HomeDict {
     spaces: { name: string; body: string; enter: string };
   };
   credits: { label: string; title: string; rows: { role: string; name: string }[]; end: string };
+}
+
+/** Act IV — "Say your name": a portrait of the visitor's name, made on the device. */
+export interface NameActDict {
+  label: string;
+  title: string;
+  lede: string;
+  hold: string;
+  release: string;
+  /** Label while recording in tap (toggle) mode. */
+  stop: string;
+  holdHint: string;
+  privacy: string;
+  typeInstead: string;
+  useVoice: string;
+  nameLabel: string;
+  create: string;
+  requesting: string;
+  listening: string;
+  analysing: string;
+  painting: string;
+  ready: string;
+  noVoice: string;
+  micErrors: { denied: string; notfound: string; insecure: string; unsupported: string; unknown: string };
+  resultTitle: string;
+  signLabel: string;
+  /** Signature when no name was typed. */
+  yourVoice: string;
+  format: string;
+  post: string;
+  story: string;
+  download: string;
+  share: string;
+  shareText: string;
+  video: string;
+  videoWorking: string;
+  replay: string;
+  again: string;
+  nothingUploaded: string;
+  experience: string;
 }
 
 /** Copy for /experience. `{x}` tokens are interpolated at runtime. */

@@ -76,6 +76,14 @@ for (const reduced of [false, true]) {
   await page.keyboard.press('ArrowLeft');
   await page.waitForTimeout(300);
   await axe(page, `/ act III slider${reduced ? ' (rm)' : ''}`);
+  // Act IV: typing form, then a finished name portrait.
+  await page.evaluate(() => document.getElementById('your-turn').scrollIntoView());
+  await page.click('[data-name-mode]');
+  await axe(page, `/ act IV typing${reduced ? ' (rm)' : ''}`);
+  await page.fill('#act4-name', 'Ana');
+  await page.click('[data-name-form] button[type=submit]');
+  await page.waitForSelector('[data-act="yourturn"][data-state="result"]', { timeout: 300000 });
+  await axe(page, `/ act IV portrait${reduced ? ' (rm)' : ''}`);
   await page.goto(`${BASE}/experience/`, { waitUntil: 'networkidle' });
   await axe(page, `/experience/ notice${reduced ? ' (rm)' : ''}`);
   await page.click('.xp-notice .cta');

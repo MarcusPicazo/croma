@@ -46,6 +46,14 @@ export interface FluidEngineOptions {
   onFrame?: (dt: number, time: number) => void;
   /** Called when quality steps down (level 1–3). */
   onLowPower?: (level: number) => void;
+  /**
+   * Offscreen renders (name portraits): a fixed CSS size and pixel ratio instead of
+   * the element's layout box. Use `advance()` to step by hand (no rAF, no adaptive
+   * quality, no sleeping) — deterministic for a given input.
+   */
+  size?: { width: number; height: number; pixelRatio: number };
+  /** Keep the last frame readable (drawImage / toBlob after the frame). */
+  preserveDrawingBuffer?: boolean;
 }
 
 interface Program {
@@ -133,6 +141,7 @@ export class FluidEngine {
   private resolveReady!: () => void;
   private rejectReady!: (e: unknown) => void;
   private lost = false;
+  private fixedSize: FluidEngineOptions['size'];
   /** Context restored: old GPU objects are gone, nothing to carry over or delete. */
   private restoring = false;
 
@@ -161,13 +170,14 @@ export class FluidEngine {
     this.mobile = !!opts.mobile;
     this.onFrame = opts.onFrame;
     this.onLowPower = opts.onLowPower;
+    this.fixedSize = opts.size;
     const gl = canvas.getContext('webgl2', {
       alpha: false,
       antialias: false,
       depth: false,
       stencil: false,
       premultipliedAlpha: false,
-      preserveDrawingBuffer: false,
+      preserveDrawingBuffer: !!opts.preserveDrawingBuffer,
       powerPreference: 'high-performance',
     });
     if (!gl) throw new FluidUnsupportedError('no WebGL2');
@@ -254,10 +264,10 @@ export class FluidEngine {
   }
 
   /** A ring (keys) or a spark (percussion) drawn at full resolution on top of the fluid. */
-  accent(kind: 'ring' | 'spark', x: number, y: number, r: number, g: number, b: number, amp: number, size = 1): void {
+  accent(kind: 'ring' | 'spark', x: number, y: number, r: number, g: number, b: number, amp: number, size = 1, age = 0): void {
     const o = this.accHead * 9;
     this.accHead = (this.accHead + 1) % ACCENT_SLOTS;
-    this.acc[o] = this.time;
+    this.acc[o] = this.time - age;
     this.acc[o + 1] = x;
     this.acc[o + 2] = y;
     this.acc[o + 3] = kind === 'ring' ? 0 : 1;
@@ -286,14 +296,15 @@ export class FluidEngine {
   resize(force = false): void {
     if (!this.isReady || this.lost) return;
     // A hidden / unlaid canvas reports 0: fall back to the viewport.
-    const w = Math.max(1, this.canvas.clientWidth || window.innerWidth);
-    const h = Math.max(1, this.canvas.clientHeight || window.innerHeight);
+    const fixed = this.fixedSize;
+    const w = fixed ? fixed.width : Math.max(1, this.canvas.clientWidth || window.innerWidth);
+    const h = fixed ? fixed.height : Math.max(1, this.canvas.clientHeight || window.innerHeight);
     const changed = force || Math.abs(w - this.cssW) > 0 || Math.abs(h - this.cssH) > 80;
     this.cssW = w;
     this.cssH = h;
     const t = this.tuning;
     const qDpr = this.quality >= 1 ? 1 : t.dprCap;
-    this.pixelRatio = Math.min(window.devicePixelRatio || 1, qDpr);
+    this.pixelRatio = fixed ? fixed.pixelRatio : Math.min(window.devicePixelRatio || 1, qDpr);
     this.canvas.width = Math.round(w * this.pixelRatio);
     this.canvas.height = Math.round(h * this.pixelRatio);
     if (changed || !this.velocity || this.restoring) this.buildTargets();
@@ -541,6 +552,26 @@ export class FluidEngine {
     this.step(dt);
     this.render();
   };
+
+  /**
+   * Manual stepping (offscreen renders): runs the frame hook, one simulation step
+   * of `dt` seconds and, if `present`, the composite. Same input ⇒ same image.
+   */
+  advance(dt: number, present = true): void {
+    if (!this.isReady || this.lost) return;
+    this.time += dt;
+    this.frame++;
+    this.onFrame?.(dt, this.time);
+    const k = 1 - Math.exp(-dt * this.fadeRate * 3);
+    this.fade += (this.fadeTarget - this.fade) * k;
+    this.step(dt);
+    if (present) this.render();
+  }
+
+  /** Composite only (after manual steps). */
+  present(): void {
+    if (this.isReady && !this.lost) this.render();
+  }
 
   private trackFps(rawDt: number): void {
     if (rawDt <= 0 || rawDt > 0.5) return;

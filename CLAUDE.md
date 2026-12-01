@@ -79,13 +79,31 @@ src/
     provisional-piece.ts← ≈2-min A-minor piece synthesized offline (OfflineAudioContext, 22.05 kHz mono,
                           chunked node creation) until the real stems exist.
     piece-config.ts · narration.ts (WebVTT parser incl. inline word timestamps, silent clock, ducking)
+  name/                 ← act IV "Say your name" (framework-agnostic, lazy-loaded chunks):
+    analyse.ts          ← local analysis of a take: frames 2048/512 → RMS, pitch (pitchy), spectral
+                          centroid (own radix-2 FFT), voiced span, syllables (energy peaks, ±25 ms
+                          smoothing), contour, dominant note, direction, energy, brightness, seed (FNV).
+    from-text.ts        ← typed names: deterministic plan (vowel-group syllables, A-minor pentatonic
+                          pitches) sung offline by a formant synth → same analysis as a real voice.
+    compose.ts          ← PortraitScore: the voice as a score of light (path from contour/direction,
+                          3 strands: note, note deeper, octave; syllables → drops + rings; dominant →
+                          pool). Seeded ⇒ same voice, same portrait. Also used for the page "echo".
+    portrait.ts         ← renderLight (FluidEngine manual mode, fixed size, 8 steps per frame, never
+                          blocks), sign, toPng, recordVideo (6 s 1080×1920, canvas + voice + chord →
+                          MediaRecorder; H.264/AAC MP4 when available, else WebM).
+    signature.ts        ← FORMATS (post 2160×2700, story 1080×1920 with IG safe zones) + drawSignature.
+    describe.ts         ← EN/ES text description ("Your name sounds like A3: deep blue ribbons rising…").
+    recorder.ts         ← NameRecorder: getUserMedia → MediaRecorder (in memory) + analyser (pitch,
+                          RMS, F1/F2 bands); never routed to speakers, mic released after each take.
   physics/light.ts      ← act III physics: f·2ⁿ → visible band, λ = c/f, CIE 1931 spectral locus →
                           sRGB with hue-preserving (OKLCh cusp) gamut mapping, OKLab hue agreement.
                           Self-contained; tested by tests/light.test.ts (npm test).
   home/                 ← home controllers (no React): home.ts (orchestration), gate.ts, world.ts
                           (FluidEngine or CSS color fields; cursor force + notes), stem-ink.ts (stems →
                           light), acts.ts (scroll/time logic of every act + living type), cursor.ts,
-                          ui-sound.ts, note-bus.ts (last note heard → cursor color, page flow).
+                          ui-sound.ts, note-bus.ts (last note heard → cursor color, page flow),
+                          name-act.ts (act IV UI: hold/tap to speak, type instead, live voice in the
+                          fluid, reveal with voice + chord, download/share/video, prefetch near view).
   spaces/               ← Spaces logic, framework-agnostic (no React):
     player.ts           ← SpacePlayer (three.js): inverted sphere + VideoTexture/CanvasTexture,
                           pulse pool (rings/glow/sparkle/burst shaders), band particles, edge
@@ -112,7 +130,7 @@ src/
                           EN/ES, SoundControls (mute + volume, always visible). Phones: Waitlist only.
     home/               ← the home "obra": Gate, World (fixed canvas + field + cursor), ActSilence (I),
                           ActWorld (II), ActPhysics (III, numbers computed at build), ActYourTurn (IV,
-                          name-painting entry point), Rooms, Credits.
+                          "Say your name": hold button, typing form, result panel), Rooms, Credits.
     sections/Waitlist.astro ← Netlify Forms (email, language, synesthesia y/n/unsure, honeypot).
     SoundControls.tsx   ← SoundToggle + volume range (sound-store; volume remembered in localStorage).
     ExperiencePage.astro← /experience page (header without section nav, island, no footer).
@@ -148,6 +166,7 @@ docs/SPACES.md          ← how to add a scene: record, export, ffmpeg 2K/4K, ho
 docs/SUBMISSIONS.md     ← awards entry texts, categories, checklist (TODOs to verify).
 docs/CONTENT-TODO.md    ← audio deliverables (exact formats) + every provisional text to replace.
 tests/light.test.ts     ← physics tests (node --test, native TS stripping): npm test.
+tests/name.test.ts      ← act IV: FFT, centroid, pitch/direction/syllables, determinism, typed plans.
 public/audio/           ← narration/{en,es}/act1.vtt (committed); act1.mp3 + piece/*.mp3 when delivered.
 docs/AUDIT.md           ← final audit report (Lighthouse, perf, a11y, compatibility, SEO/PWA).
 scripts/audit/          ← lighthouse.mjs · a11y.mjs (axe + keyboard walk) · perf.mjs (fps, long
@@ -185,8 +204,15 @@ netlify.toml            ← build, security headers (CSP…), cache headers.
    - III Physics: 340svh sticky stage (normal flow on phones); scroll or slider walks C4…B4;
      numbers precomputed at build from `src/physics/light.ts`; MathML formulas; physics color
      left, Marcus right, verdict by OKLCh hue difference (≤ 20° match, ≤ 45° close).
-   - IV Your turn: "Say your name." — entry point (`data-name-entry`) for name painting; slow
-     listening pulse.
+   - IV Your turn — "Say your name." (`src/home/name-act.ts` + `src/name/*`): hold to speak (≤ 4 s;
+     a short tap = toggle mode; Space/Enter work), or type the name. While speaking the voice
+     paints the page's fluid live (pitch → height, RMS → amount, F1/F2 bands → size/whiteness).
+     The take is decoded in memory, analysed, and painted offscreen as a deterministic portrait
+     (post 2160×2700 + story 1080×1920, signed: name, dominant note, date, credit). It reveals
+     itself while the voice plays back, then a chord of its note; the voice also passes through
+     the page light. Download PNG, Share (Web Share with file, else download), 6-s story video
+     (MediaRecorder), Try again. Text description for screen readers and alt. Audio never leaves
+     the device; the mic is released after each take.
    - Rooms (doors leak their note's color), Waitlist, Credits (sticky roll, light fades to ≈0,
      last note A3), Footer.
 4. **Sound**: on by default after Enter (unless "without sound"); master bus with glue
@@ -301,7 +327,8 @@ HEADED=1 npm run audit:perf               # same with your real GPU (headed wind
 npm run audit:seo                         # no server needed: meta/OG/hreflang/sitemap/manifest
 npm run press:screenshots                 # regenerate public/press/screens/*
 npm run press:video                       # ≈65 s 1080p video → press-output/ (needs ffmpeg)
-npm test                                  # physics of act III (node --test)
+npm test                                  # physics of act III + voice analysis of act IV (node --test)
+npm run press:portraits                   # 3 sample name portraits (post + story) → press-output/portraits/
 ```
 
 Capture scripts run pages on a **virtual clock** (`page.clock`, paused) and step frames
@@ -349,7 +376,9 @@ npm run preview   # serve dist/ (service worker active here, not in dev)
    (provisional synthesized piece), physics act with tests, mixer (compressor/limiter/ducking,
    volume), UI sounds, custom cursor, page-flow transitions, living type, no visible
    placeholders (docs/CONTENT-TODO.md). Needs from Marcus: narration, stems, texts.
-8. **"Say your name"** — ⏳ next (Prompt 8): name painting from act IV's entry point.
+8. **"Say your name"** — ✅ done (session 8): act IV name portraits (voice or typed), local
+   analysis, deterministic composition, 4:5 + 9:16 PNG with signature, share, 6-s video,
+   EN/ES description, a11y; press video includes it; `npm run press:portraits`.
 
 ### Open items / notes
 

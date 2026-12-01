@@ -1,6 +1,6 @@
 /**
  * Submission / social video (≈65 s, 1920×1080, 30 fps, H.264 + AAC):
- * gate → act I (liquid light) → acts II–III → rooms → platform (playing) → Synesthetic Spaces → credits.
+ * gate → act I (liquid light) → acts II–III → act IV (a name portrait) → rooms → platform (playing) → Synesthetic Spaces → credits.
  *
  *   npm run build && npm run preview          # terminal 1
  *   npm run press:video                       # terminal 2 (BASE=http://localhost:4321)
@@ -109,6 +109,27 @@ await scrollFor(3, 40);
     }, n);
     await hold(0.45);
   }
+}
+{
+  // Act IV — "Say your name", with an example name typed (deterministic voice).
+  await page.evaluate(() => document.getElementById('your-turn').scrollIntoView());
+  await hold(1.4);
+  await page.click('[data-name-mode]');
+  await hold(0.4);
+  for (const ch of 'Valentina') {
+    await page.keyboard.type(ch);
+    await hold(0.09);
+  }
+  await hold(0.5);
+  await page.click('[data-name-form] button[type=submit]');
+  // The portrait is painted offscreen (virtual frames + real async work): not filmed.
+  for (let i = 0; i < 4000; i++) {
+    if (await page.$('[data-act="yourturn"][data-state="result"]')) break;
+    await page.clock.runFor(16);
+    await page.waitForTimeout(10);
+  }
+  await blur(page);
+  await hold(4.5); // the portrait reveals itself with the voice
 }
 await page.evaluate(() => document.getElementById('rooms').scrollIntoView());
 await hold(0.6);

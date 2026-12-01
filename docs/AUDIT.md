@@ -244,3 +244,22 @@ the LCP. No audio file is requested while `piece.json` / `narration.json` say pr
 Fluid frame rate can't be measured here (SwiftShader). On real hardware run
 `HEADED=1 npm run audit:perf` (scenarios now include "Home — liquid light" and "Home — act II");
 the engine steps quality down by itself below 45 fps (Jacobi iterations → DPR → resolution → bloom).
+
+---
+
+## 8. Session 8 — act IV "Say your name" (2026-12-01)
+
+| Check | Result |
+| --- | --- |
+| `npm run build` | 0 errors · 0 warnings · 0 hints |
+| `npm test` | 30/30 (19 physics + 11 voice analysis / typed-name plans) |
+| Lighthouse `/`, `/es/` | 100 / 100 / 100 / 100 mobile + desktop (one noisy `/` mobile run at 87 re-ran twice at 100, TBT 0) |
+| `npm run audit:a11y` | 44 axe runs (adds act IV typing form and finished portrait, ± reduced motion): 0 violations; keyboard walk OK |
+| `npm run audit:seo` | no issues |
+| Flows (Chromium) | typed name → portrait, download, re-sign, story format; fake microphone (keyboard tap on Space) → portrait in Spanish; 6-s story video recorded (H.264 here) — no console errors |
+
+The act's code (analysis, renderer, recorder) is in its own lazy chunks, prefetched only when
+the act is within 800 px, so the home's initial load is unchanged. Portrait renders step the
+fluid 8 times per frame offscreen (CPU-only WebGL here: ≈ 20–30 s per 2160×2700 portrait; a real
+GPU takes a second or two). Video frame rate depends on the GPU (30 fps target).
+

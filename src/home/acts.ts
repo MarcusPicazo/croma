@@ -416,6 +416,7 @@ export class Acts {
 
   private actYourTurn(t: number, r: DOMRect, vh: number): void {
     if (r.top > vh * 0.6 || r.bottom < vh * 0.4) return;
+    if (this.yourTurn?.dataset.state !== 'idle') return;
     if (t - this.pulseAt < 3.2) return;
     this.pulseAt = t;
     const w = this.d.world;

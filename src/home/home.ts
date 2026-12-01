@@ -12,6 +12,7 @@ import { Acts } from './acts';
 import { initCursor } from './cursor';
 import { Gate, rememberedChoice, type GateChoice } from './gate';
 import { announceNote } from './note-bus';
+import { initNameAct } from './name-act';
 import { initUiSound } from './ui-sound';
 import { World } from './world';
 
@@ -56,6 +57,8 @@ export function initHome(): void {
 
   const acts = new Acts({ world, piece, narration, reduced, mixer: () => mixer, ensureAudio });
   acts.mount();
+  const nameRoot = document.querySelector<HTMLElement>('[data-name-entry]');
+  if (nameRoot) initNameAct(nameRoot, { world, mixer: () => mixer, ensureAudio, reduced });
   initMotion();
   initUiSound();
   const cursorEl = document.querySelector<HTMLElement>('[data-cursor]');
